@@ -1188,6 +1188,7 @@ var DemoImporterAjaxQueue = (function() {
 				type: 'POST',
 				data: {
 					action: 'demo_importer_plus_change_page_builder',
+					_ajax_nonce: demoImporterVars._ajax_nonce,
 					page_builder: page_builder,
 				},
 				beforeSend: () => {
@@ -1300,6 +1301,7 @@ var DemoImporterAjaxQueue = (function() {
 					type: 'POST',
 					data: {
 						action: 'demo-import-site-api-request',
+						_ajax_nonce: demoImporterVars._ajax_nonce,
 						demo_id: DemoImporterPlus.get_site_id(),
 						url: '/' + site_id,
 					},
@@ -2118,6 +2120,7 @@ var DemoImporterAjaxQueue = (function() {
 					type: 'POST',
 					data: {
 						action: 'demo-import-site-api-request',
+						_ajax_nonce: demoImporterVars._ajax_nonce,
 						demo_id: site_id,
 						url: '/' + site_id + '?page=' + page_id,
 					},

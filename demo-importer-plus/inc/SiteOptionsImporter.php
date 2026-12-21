@@ -27,8 +27,10 @@ class SiteOptionsImporter {
 
 	/**
 	 * Site Options.
+	 *
+	 * @since 2.0.13 Made public static for reuse in page import.
 	 */
-	protected function site_options() {
+	public static function site_options() {
 		$default_options = array(
 			'custom_logo',
 			'nav_menu_locations',
@@ -208,7 +210,7 @@ class SiteOptionsImporter {
 		 */
 		$cleanup_options = array();
 
-		$allowed_options = array_flip( $this->site_options() );
+		$allowed_options = array_flip( static::site_options() );
 		foreach ( $options as $option_name => $option_value ) {
 
 			if ( isset( $allowed_options[ $option_name ] ) ) {

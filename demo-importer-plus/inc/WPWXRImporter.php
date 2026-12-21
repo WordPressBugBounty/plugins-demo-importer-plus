@@ -1281,12 +1281,18 @@ if ( class_exists( 'WP_Importer' ) ) :
 				return $post_id;
 			}
 
+			// Slash the value so `update_post_meta()`'s internal `wp_unslash()`
+			// does not strip backslashes from the absolute upload path. Without
+			// this, Windows paths like `C:\laragon\www\...` are corrupted into
+			// `C:laragonwww...`, which breaks the deferred media download.
 			update_post_meta(
 				$post_id,
 				'_upload_meta',
-				array(
-					'upload'     => $upload,
-					'remote_url' => $remote_url,
+				wp_slash(
+					array(
+						'upload'     => $upload,
+						'remote_url' => $remote_url,
+					)
 				)
 			);
 

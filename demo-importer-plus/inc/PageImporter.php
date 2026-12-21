@@ -116,6 +116,7 @@ class PageImporter extends Importer {
 	 * Import Post Meta.
 	 *
 	 * @param array $meta Meta Data.
+	 * @since 2.0.13 Disallowed object unserialization.
 	 */
 	protected function import_post_meta( array $meta ) {
 		foreach ( $meta as $meta_key => $meta_value ) {
@@ -127,7 +128,7 @@ class PageImporter extends Importer {
 					$meta_value = wp_slash( wp_json_encode( $meta_value ) );
 				}
 			} elseif ( is_serialized( $meta_value, true ) ) {
-				$meta_value = maybe_unserialize( stripslashes( $meta_value ) );
+				$meta_value = unserialize( stripslashes( $meta_value ), array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
 			}
 
 			update_post_meta( $this->new_page_id, $meta_key, $meta_value );
@@ -138,10 +139,14 @@ class PageImporter extends Importer {
 	 * Import Options Data.
 	 *
 	 * @param array $options_data Options Data.
-	 * TODO: Requires validation.
+	 * @since 2.0.13 Only allowlisted options are updated.
 	 */
 	protected function import_options( array $options_data ) {
+		$allowed = SiteOptionsImporter::site_options();
 		foreach ( $options_data as $option => $value ) {
+			if ( ! in_array( $option, $allowed, true ) ) {
+				continue;
+			}
 			update_option( $option, sanitize_text_field( $value ) );
 		}
 	}

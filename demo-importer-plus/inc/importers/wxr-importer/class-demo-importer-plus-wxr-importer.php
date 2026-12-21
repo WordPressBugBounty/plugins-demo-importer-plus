@@ -286,6 +286,7 @@ class Demo_Importer_Plus_WXR_Importer {
 	 * Constructor.
 	 *
 	 * @param string $xml_url XML file URL.
+	 * @since 2.0.13 Requires customize capability.
 	 */
 	public function sse_import( $xml_url = '' ) {
 
@@ -293,6 +294,11 @@ class Demo_Importer_Plus_WXR_Importer {
 
 			// Verify Nonce.
 			check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
+
+			if ( ! current_user_can( 'customize' ) ) {
+				wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
+			}
+
 			header( 'Content-Type: text/event-stream, charset=UTF-8' );
 			$previous = error_reporting( error_reporting() ^ E_WARNING );
 			ini_set( 'output_buffering', 'off' );

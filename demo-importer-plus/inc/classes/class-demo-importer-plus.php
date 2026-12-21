@@ -45,6 +45,8 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 
 		/**
 		 * Constructor
+		 *
+		 * @since 2.0.13 Removed unauthenticated AJAX hook.
 		 */
 		public function __construct() {
 
@@ -57,7 +59,6 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 
 
 			add_action( 'wp_ajax_demo_importer_plus', array( \KraftPlugins\DemoImporterPlus\Ajax::class, 'handle_request' ) );
-			add_action( 'wp_ajax_nopriv_demo_importer_plus', array( \KraftPlugins\DemoImporterPlus\Ajax::class, 'handle_request' ) );
 		}
 
 		/**

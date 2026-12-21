@@ -1,9 +1,9 @@
 <?php return array(
     'root' => array(
         'name' => 'kraftplugins/demo-importer-plus',
-        'pretty_version' => 'v2.0.12',
-        'version' => '2.0.12.0',
-        'reference' => '9f3801b6cb4f881ec1cc7e441c0cc5c9dee5cbe7',
+        'pretty_version' => 'v2.0.13',
+        'version' => '2.0.13.0',
+        'reference' => '2cab4fe6b412d5016d6c8490e35f389fe69c690a',
         'type' => 'library',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -20,9 +20,9 @@
             'dev_requirement' => false,
         ),
         'kraftplugins/demo-importer-plus' => array(
-            'pretty_version' => 'v2.0.12',
-            'version' => '2.0.12.0',
-            'reference' => '9f3801b6cb4f881ec1cc7e441c0cc5c9dee5cbe7',
+            'pretty_version' => 'v2.0.13',
+            'version' => '2.0.13.0',
+            'reference' => '2cab4fe6b412d5016d6c8490e35f389fe69c690a',
             'type' => 'library',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

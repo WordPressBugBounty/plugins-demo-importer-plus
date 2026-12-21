@@ -3,9 +3,9 @@ Contributors: kraftplugins
 Donate link: https://kraftplugins.com/
 Tags: elementor, one click demo import, templates, themes, import
 Requires at least: 4.7
-Tested up to: 6.8
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 2.0.12
+Stable tag: 2.0.13
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -20,6 +20,11 @@ In addition to this, you can also import a single page template on your existing
 You can import the starter sites via Appearance > Demo Importer Plus.
 
 == Changelog ==
+== 2.0.13 ==
+* Fix: Blank or 0-byte images when importing demos on Windows servers.
+* Security: Added missing nonce and capability checks to AJAX requests.
+* Security: Hardened single page import against unsafe option and meta data.
+
 == 2.0.12 ==
 * Fix: Resolved an issue that caused duplicate pages to be imported.
 * Fix: Corrected the primary package assignment for packages.

@@ -17,6 +17,12 @@ use WP_REST_Server;
  */
 class Ajax {
 
+	/**
+	 * Handle AJAX request.
+	 *
+	 * @since 2.0.0
+	 * @since 2.0.13 Requires manage_options for check-server-config and required-plugins.
+	 */
 	public static function handle_request() {
 		// Get Method.
 		$method = $_SERVER[ 'REQUEST_METHOD' ] ?? 'GET';
@@ -43,7 +49,11 @@ class Ajax {
 					$data = static::test_server_connection( $request );
 					break;
 				case 'check-server-config':
-					$data = static::check_server_config( $request );
+					if ( ! current_user_can( 'manage_options' ) ) {
+						$data = new WP_Error( 'permission_denied', 'You do not have permission to view server configuration.', 403 );
+					} else {
+						$data = static::check_server_config( $request );
+					}
 					break;
 				case 'demos':
 					if ( $request->get_param( 'id' ) ) {
@@ -66,14 +76,16 @@ class Ajax {
 					}
 					break;
 				case 'update_attachment':
-					if ( ! current_user_can( 'upload_files' ) ) {
+					if ( ! current_user_can( 'import' ) || ! current_user_can( 'manage_options' ) ) {
 						$data = new WP_Error( 'permission_denied', 'You do not have permission to update attachments.', 403 );
 					} else {
 						$data = static::update_attachment( $request );
 					}
 					break;
 				case 'required-plugins':
-					if ( $request->get_param( 'id' ) ) {
+					if ( ! current_user_can( 'manage_options' ) ) {
+						$data = new WP_Error( 'permission_denied', 'You do not have permission to view required plugins.', 403 );
+					} elseif ( $request->get_param( 'id' ) ) {
 						$data = static::get_required_plugins( $request );
 					} else {
 						$data = new WP_Error( 'invalid_request', 'Requires Demo ID.' );
@@ -477,11 +489,22 @@ class Ajax {
 	 * @return WP_Error|array
 	 */
 	protected static function update_attachment( WP_REST_Request $request ) {
-		$attachment = $request->get_param( 'attachment' );
+		$attachment = absint( $request->get_param( 'attachment' ) );
 
-		$_upload_meta = get_post_meta( $attachment, '_upload_meta', true );
+		$_upload_meta = 'attachment' === get_post_type( $attachment ) ? get_post_meta( $attachment, '_upload_meta', true ) : '';
+
+		if ( empty( $_upload_meta['upload'] ) || empty( $_upload_meta['remote_url'] ) ) {
+			return new WP_Error( 'invalid_attachment', 'Attachment has nothing to update.', 400 );
+		}
 
 		$upload = $_upload_meta[ 'upload' ];
+
+		// Paths saved before `_upload_meta` was slashed lost their backslashes on Windows
+		// (`C:\laragon\...` became `C:laragon...`). Fall back to the attachment's own file then.
+		if ( empty( $upload[ 'file' ] ) || ! file_exists( $upload[ 'file' ] ) ) {
+			$upload[ 'file' ] = get_attached_file( $attachment, true );
+		}
+
 		$result = demo_importer_plus_replace_placeholder_with_media( $_upload_meta[ 'remote_url' ], $upload );
 
 		if ( ! is_wp_error( $result ) ) {

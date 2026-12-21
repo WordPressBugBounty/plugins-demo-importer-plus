@@ -7,6 +7,7 @@
  */
 
 use KraftPlugins\DemoImporterPlus\PluginManagement;
+use KraftPlugins\DemoImporterPlus\SiteOptionsImporter;
 
 /**
  * Demo importer plus ajax
@@ -34,8 +35,11 @@ class Demo_Importer_Plus_AJAX {
 	 * Save Page Builder
 	 *
 	 * @return void
+	 * @since 2.0.13 Added nonce verification.
 	 */
 	public function save_page_builder_on_ajax () {
+		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
+
 		if ( !current_user_can( 'manage_options' ) ) {
 			wp_send_json_error();
 		}
@@ -43,7 +47,7 @@ class Demo_Importer_Plus_AJAX {
 		$stored_data = $this->get_settings();
 
 		$new_data = array(
-			'page_builder' => ( isset( $_REQUEST[ 'page_builder' ] ) ) ? sanitize_key( $_REQUEST[ 'page_builder' ] ) : '', // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			'page_builder' => ( isset( $_POST[ 'page_builder' ] ) ) ? sanitize_key( $_POST[ 'page_builder' ] ) : '',
 		);
 
 		$data = wp_parse_args( $new_data, $stored_data );
@@ -57,11 +61,13 @@ class Demo_Importer_Plus_AJAX {
 
 	/**
 	 * Elementor Batch Process via AJAX
+	 *
+	 * @since 2.0.13 Requires customize capability.
 	 */
 	public function elementor_batch_process () {
 		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-		if ( !current_user_can( 'edit_posts' ) ) {
+		if ( !current_user_can( 'customize' ) ) {
 			wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
 		}
 
@@ -156,9 +162,17 @@ class Demo_Importer_Plus_AJAX {
 
 	/**
 	 * API Request
+	 *
+	 * @since 2.0.13 Added nonce and capability checks.
 	 */
 	public function api_request () {
-		$url = isset( $_POST[ 'url' ] ) ? esc_url_raw( $_POST[ 'url' ] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Missing
+		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
+
+		if ( !current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
+		}
+
+		$url = isset( $_POST[ 'url' ] ) ? esc_url_raw( $_POST[ 'url' ] ) : '';
 
 		if ( empty( $url ) ) {
 			wp_send_json_error( __( 'Provided API URL is empty! Please try again!', 'demo-importer-plus' ) );
@@ -312,6 +326,8 @@ class Demo_Importer_Plus_AJAX {
 
 	/**
 	 * Import Page.
+	 *
+	 * @since 2.0.13 Only allowlisted options are updated.
 	 */
 	public function create_page () {
 		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
@@ -360,9 +376,13 @@ class Demo_Importer_Plus_AJAX {
 		if ( isset( $_POST[ 'data' ][ 'options-data' ] ) && !empty( $_POST[ 'data' ][ 'options-data' ] ) ) {
 
 			// $options_data = demo_importer_plus_clean_vars( $_POST['data']['options-data'] );
+			$allowed_options = SiteOptionsImporter::site_options();
 			$options_data = $_POST[ 'data' ][ 'options-data' ];
 
 			foreach ( $options_data as $option => $value ) {
+				if ( !in_array( $option, $allowed_options, true ) ) {
+					continue;
+				}
 				update_option( $option, sanitize_text_field( $value ) );
 			}
 		}
@@ -383,6 +403,7 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @param integer $post_id Post ID.
 	 * @param array $metadata Post meta.
+	 * @since 2.0.13 Disallowed object unserialization.
 	 */
 	public function import_post_meta ( $post_id, $metadata ) {
 
@@ -404,7 +425,7 @@ class Demo_Importer_Plus_AJAX {
 				} else {
 
 					if ( is_serialized( $meta_value, true ) ) {
-						$raw_data = maybe_unserialize( stripslashes( $meta_value ) );
+						$raw_data = unserialize( stripslashes( $meta_value ), array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
 					} else {
 						if ( is_array( $meta_value ) ) {
 							$raw_data = json_decode( stripslashes( $meta_value ), true );
