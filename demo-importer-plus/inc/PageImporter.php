@@ -44,7 +44,7 @@ class PageImporter extends Importer {
 	/**
 	 * Import Page.
 	 *
-	 * @return array
+	 * @return \WP_Error|array
 	 * @since 2.0.0
 	 */
 	public function import() {
@@ -52,6 +52,10 @@ class PageImporter extends Importer {
 
 		$server    = new DemoServer();
 		$page_data = $server->fetch_page( $this->page_id, $this->demo_id );
+
+		if ( is_wp_error( $page_data ) ) {
+			return $page_data;
+		}
 
 		$content = $page_data['original_content'] ?? $page_data['content']['rendered'] ?? '';
 

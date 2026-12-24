@@ -63,7 +63,6 @@ if ( class_exists( 'WP_Background_Process' ) ) :
 
 			remove_filter( 'elementor/files/allow_unfiltered_upload', '__return_true', 9898 );
 		}
-
 	}
 
 endif;

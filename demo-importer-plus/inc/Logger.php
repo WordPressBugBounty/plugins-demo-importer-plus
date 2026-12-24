@@ -31,14 +31,14 @@ class Logger {
 		$args = wp_parse_args(
 			$args,
 			array(
-				'log_dir'  => wp_upload_dir()[ 'basedir' ],
+				'log_dir'  => wp_upload_dir()['basedir'],
 				'path'     => 'demo-importer-plus',
 				'filename' => 'demo-importer-plus.log',
 			)
 		);
 
-		$this->log_directory = $args[ 'log_dir' ] . '/' . $args[ 'path' ];
-		$this->log_filename  = $this->log_directory . '/' . $args[ 'filename' ];
+		$this->log_directory = $args['log_dir'] . '/' . $args['path'];
+		$this->log_filename  = $this->log_directory . '/' . $args['filename'];
 	}
 
 	/**

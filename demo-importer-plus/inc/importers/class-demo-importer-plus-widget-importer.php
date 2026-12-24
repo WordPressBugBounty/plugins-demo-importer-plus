@@ -179,10 +179,10 @@ class Demo_Importer_Plus_Widget_Importer {
 						$single_widget_instances['_multiwidget'] = $multiwidget;
 					}
 
-					if ( is_array( $single_widget_instances  ) ) {
-						foreach( $single_widget_instances as &$widget_instance ) {
-							if ( isset( $widget_instance[ 'nav_menu' ] ) && isset( $nav_menu_terms[ $widget_instance[ 'nav_menu' ] ] ) ) {
-								$widget_instance['nav_menu'] = $nav_menu_terms[ $widget_instance[ 'nav_menu' ] ];
+					if ( is_array( $single_widget_instances ) ) {
+						foreach ( $single_widget_instances as &$widget_instance ) {
+							if ( isset( $widget_instance['nav_menu'] ) && isset( $nav_menu_terms[ $widget_instance['nav_menu'] ] ) ) {
+								$widget_instance['nav_menu'] = $nav_menu_terms[ $widget_instance['nav_menu'] ];
 							}
 						}
 					}
@@ -231,7 +231,5 @@ class Demo_Importer_Plus_Widget_Importer {
 		do_action( 'wie_after_import' );
 
 		return apply_filters( 'wie_import_results', $results );
-
 	}
-
 }

@@ -58,8 +58,8 @@ class CustomizerImporter {
 			array( $this, 'parse_value' )
 		);
 
-		if ( isset( $customizer_data[ 'custom-css' ] ) ) {
-			wp_update_custom_css_post( $customizer_data[ 'custom-css' ] );
+		if ( isset( $customizer_data['custom-css'] ) ) {
+			wp_update_custom_css_post( $customizer_data['custom-css'] );
 		}
 
 		update_option( 'theme_mods_' . $this->stylesheet, $customizer_data );
@@ -77,5 +77,4 @@ class CustomizerImporter {
 		}
 		\do_action( 'customize_save_after', $wp_customize );
 	}
-
 }

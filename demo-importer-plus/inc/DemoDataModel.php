@@ -25,7 +25,7 @@ class DemoDataModel {
 	 * @param array $data
 	 */
 	public function __construct( array $data ) {
-		$this->ID = $data[ 'id' ];
+		$this->ID = $data['id'];
 
 		$this->data = $data;
 	}
@@ -35,8 +35,8 @@ class DemoDataModel {
 	 *
 	 * @return mixed
 	 */
-	public function get( $key, $default = null ) {
-		return $this->data[ $key ] ?? $default;
+	public function get( $key, $fallback = null ) {
+		return $this->data[ $key ] ?? $fallback;
 	}
 
 	/**

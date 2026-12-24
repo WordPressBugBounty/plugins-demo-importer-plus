@@ -138,9 +138,9 @@ if ( ! class_exists( 'WP_Importer_Logger' ) ) :
 		/**
 		 * Logs with an arbitrary level.
 		 *
-		 * @param mixed  $level Error level.
+		 * @param mixed $level Error level.
 		 * @param mixed $message Error message.
-		 * @param array  $context Error context.
+		 * @param array $context Error context.
 		 *
 		 * @return void
 		 */

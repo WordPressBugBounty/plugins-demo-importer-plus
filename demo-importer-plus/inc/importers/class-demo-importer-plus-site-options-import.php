@@ -103,7 +103,7 @@ class Demo_Importer_Plus_Site_Options_Import {
 			'wptravelengine_since',
 		);
 
-		return apply_filters( 'demo-importer-plus:importable-site-options', $default_options );
+		return apply_filters( 'demo-importer-plus:importable-site-options', $default_options ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- public filter name used by themes; renaming it would break their callbacks.
 	}
 
 	/**
@@ -159,10 +159,9 @@ class Demo_Importer_Plus_Site_Options_Import {
 							}
 							break;
 
-					case 'wp_travel_engine_settings':
-						$this->import_wte_settings_with_remapping( $option_value );
-						break;
-
+						case 'wp_travel_engine_settings':
+							$this->import_wte_settings_with_remapping( $option_value );
+							break;
 
 						default:
 							update_option( $option_name, $option_value );
@@ -233,7 +232,7 @@ class Demo_Importer_Plus_Site_Options_Import {
 	 * @param  mixed  $option_value Option value.
 	 */
 	private function update_page_id_by_option_value( $option_name, $option_value ) {
-		$page = get_page_by_title( $option_value );
+		$page = demo_importer_plus_get_page_by_title( $option_value );
 		if ( is_object( $page ) ) {
 			update_option( $option_name, $page->ID );
 		}
@@ -339,5 +338,4 @@ class Demo_Importer_Plus_Site_Options_Import {
 
 		return false;
 	}
-
 }

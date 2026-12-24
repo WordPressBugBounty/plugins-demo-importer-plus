@@ -25,14 +25,14 @@ class EventStream {
 
 		header( 'Content-Type: text/event-stream, charset=UTF-8' );
 
-		$previous = error_reporting( error_reporting() ^ E_WARNING );
+		$previous = error_reporting( error_reporting() ^ E_WARNING ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- warnings muted only while disabling output buffering so the SSE stream starts clean; restored on the next line.
 
-		ini_set( 'output_buffering', 'off' );
-		ini_set( 'zlib.output_compression', false );
+		ini_set( 'output_buffering', 'off' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- an SSE stream must be unbuffered and uncompressed to reach the browser event by event.
+		ini_set( 'zlib.output_compression', false ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- an SSE stream must be unbuffered and uncompressed to reach the browser event by event.
 
-		error_reporting( $previous );
+		error_reporting( $previous ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- restores the error level saved before the SSE ini_set() calls.
 
-		if ( $GLOBALS[ 'is_nginx' ] ) {
+		if ( $GLOBALS['is_nginx'] ) {
 			header( 'X-Accel-Buffering: no' );
 			header( 'Content-Encoding: none' );
 		}
@@ -74,5 +74,4 @@ class EventStream {
 	public function emit_log_message( string $message ) {
 		$this->emit_sse_message( array( 'message' => $message ), 'log' );
 	}
-
 }

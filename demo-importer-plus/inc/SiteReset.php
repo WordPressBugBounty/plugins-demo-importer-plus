@@ -70,14 +70,14 @@ class SiteReset {
 		global $wpdb;
 
 		$prefix = str_replace( '_', '\_', $wpdb->prefix );
-		$tables = $wpdb->get_col( $wpdb->prepare( "SHOW TABLES LIKE %s", array( $prefix . '%' ) ) );
+		$tables = $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', array( $prefix . '%' ) ) );
 
 		foreach ( $tables as $table ) {
 			if ( $table === $wpdb->users || $table === $wpdb->usermeta ) {
 				continue;
 			}
 			$wpdb->wpreset_table = $table;
-			$wpdb->query( "DROP TABLE " . $table );
+			$wpdb->query( 'DROP TABLE ' . $table );
 		}
 	}
 
@@ -87,9 +87,9 @@ class SiteReset {
 	public function restore_current_user_data() {
 		global $wpdb;
 
-		$result = @wp_install( $this->blogname, $this->current_user->user_login, $this->current_user->user_email, $this->blog_public, '', md5( rand() ), $this->wplang );
+		$result = @wp_install( $this->blogname, $this->current_user->user_login, $this->current_user->user_email, $this->blog_public, '', md5( wp_rand() ), $this->wplang ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- wp_install() prints notices when run over an existing install; silenced so the REST response stays valid JSON.
 
-		return $result[ 'user_id' ];
+		return $result['user_id'];
 	}
 
 	/**
@@ -105,11 +105,17 @@ class SiteReset {
 		global $current_user;
 
 		if ( ! $current_user->ID ) {
-			$tmp = get_users( array( 'role' => 'administrator', 'order' => 'ASC', 'order_by' => 'ID' ) );
-			if ( empty( $tmp[ 0 ]->user_login ) ) {
+			$tmp = get_users(
+				array(
+					'role'     => 'administrator',
+					'order'    => 'ASC',
+					'order_by' => 'ID',
+				)
+			);
+			if ( empty( $tmp[0]->user_login ) ) {
 				return new WP_Error( 1, 'Reset failed. Unable to find any admin users in database.' );
 			}
-			$current_user = $tmp[ 0 ];
+			$current_user = $tmp[0];
 		}
 
 		return $current_user;
@@ -128,7 +134,10 @@ class SiteReset {
 	/**
 	 * Reset the site to the default state.
 	 *
-	 * @return bool
+	 * The `update_option_blogname` callbacks are dropped first: Elementor's looks up its kit, which is gone by then,
+	 * and throws, so wp_install() would stop before adding the default content.
+	 *
+	 * @return bool False when WordPress could not be reinstalled.
 	 */
 	public function reset(): bool {
 		global $wpdb;
@@ -147,21 +156,24 @@ class SiteReset {
 		$this->active_theme = wp_get_theme();
 
 		$this->current_user   = $this->get_current_user();
-		$this->active_plugins = [ DEMO_IMPORTER_PLUS_FILE ];
+		$this->active_plugins = array( DEMO_IMPORTER_PLUS_FILE );
 
 		$this->drop_prefixed_tables();
 
-		try {
-			$user_id = $this->restore_current_user_data();
-			$this->restore_site_options();
-		} catch ( \Exception $e ) {
+		remove_all_actions( 'update_option_blogname' );
 
+		$installed = true;
+		try {
+			$this->restore_current_user_data();
+			$this->restore_site_options();
+		} catch ( \Throwable $e ) {
+			$installed = false;
 		}
 		$this->reactivate_plugins();
 
 		switch_theme( $this->active_theme->get_stylesheet() );
 
-		return true;
+		return $installed;
 	}
 
 	/**

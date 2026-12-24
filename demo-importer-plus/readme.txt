@@ -4,8 +4,8 @@ Donate link: https://kraftplugins.com/
 Tags: elementor, one click demo import, templates, themes, import
 Requires at least: 4.7
 Tested up to: 7.2
-Requires PHP: 7.4
-Stable tag: 2.0.13
+Requires PHP: 8.1
+Stable tag: 2.0.14
 License: GPLv3 or later
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -20,6 +20,14 @@ In addition to this, you can also import a single page template on your existing
 You can import the starter sites via Appearance > Demo Importer Plus.
 
 == Changelog ==
+== 2.0.14 ==
+* Changed: Requires PHP 8.1 or higher for improved performance.
+* Fixed: Clearing a previously imported demo now removes all of its content on larger sites.
+* Fixed: Site Reset now restores the default WordPress content when Elementor is active.
+* Fixed: The importer no longer crashes when a demo cannot be found or the demo server is unavailable.
+* Security: Patched a stored Cross-Site Scripting (XSS) vulnerability.
+* Security: Strengthened permission checks across the import process.
+
 == 2.0.13 ==
 * Fix: Blank or 0-byte images when importing demos on Windows servers.
 * Security: Added missing nonce and capability checks to AJAX requests.

@@ -22,15 +22,16 @@ class Ajax {
 	 *
 	 * @since 2.0.0
 	 * @since 2.0.13 Requires manage_options for check-server-config and required-plugins.
+	 * @since 2.0.14 Requires manage_options for every action and refuses the site reset on multisite.
 	 */
 	public static function handle_request() {
 		// Get Method.
-		$method = $_SERVER[ 'REQUEST_METHOD' ] ?? 'GET';
+		$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 		$request = new WP_REST_Request( $method );
 
-		if ( isset( $_SERVER[ 'HTTP_X_WP_NONCE' ] ) || isset( $_REQUEST[ '_nonce' ] ) ) {
-			$request->set_header( 'X-WP-Nonce', $_SERVER[ 'HTTP_X_WP_NONCE' ] ?? $_REQUEST[ '_nonce' ] );
+		if ( isset( $_SERVER['HTTP_X_WP_NONCE'] ) || isset( $_REQUEST['_nonce'] ) ) {
+			$request->set_header( 'X-WP-Nonce', $_SERVER['HTTP_X_WP_NONCE'] ?? $_REQUEST['_nonce'] );
 
 			if ( ! wp_verify_nonce( $request->get_header( 'x-wp-nonce' ), 'wp_rest' ) ) {
 				wp_send_json_error( 'Invalid Request', 403 );
@@ -42,6 +43,10 @@ class Ajax {
 			$request->set_body_params( $_POST );
 
 			$demo_action = $request->get_param( 'demo_action' );
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( 'You do not have permission to perform this action.', 403 );
+			}
 
 			$data = array();
 			switch ( $demo_action ) {
@@ -65,11 +70,10 @@ class Ajax {
 				case 'demo-categories':
 					$data = static::get_demo_categories( $request );
 					break;
-					break;
 				case 'import-demo':
 					if ( ! current_user_can( 'import' ) || ! current_user_can( 'manage_options' ) ) {
 						$data = new WP_Error( 'permission_denied', 'You do not have permission to import demo sites.', 403 );
-					} else if ( $request->get_param( 'id' ) ) {
+					} elseif ( $request->get_param( 'id' ) ) {
 						$data = static::import_demo_site( $request );
 					} else {
 						$data = new WP_Error( 'invalid_request', 'Requires Demo ID.' );
@@ -94,7 +98,7 @@ class Ajax {
 				case 'import-page':
 					if ( ! current_user_can( 'import' ) || ! current_user_can( 'manage_options' ) ) {
 						$data = new WP_Error( 'permission_denied', 'You do not have permission to import pages.', 403 );
-					} else if ( $request->get_param( 'id' ) && $request->get_param( 'page_id' ) ) {
+					} elseif ( $request->get_param( 'id' ) && $request->get_param( 'page_id' ) ) {
 						$data = static::import_page( $request );
 					} else {
 						$data = new WP_Error( 'invalid_request', 'Invalid Page ID and Demo ID.' );
@@ -103,14 +107,16 @@ class Ajax {
 				case 'do-reinstall':
 					if ( ! current_user_can( 'manage_options' ) ) {
 						$data = new WP_Error( 'permission_denied', 'You do not have permission to reset site.', 403 );
+					} elseif ( is_multisite() ) {
+						$data = new WP_Error( 'not_supported', 'Site reset is not available on multisite.', 400 );
 					} else {
 						$data = static::do_reinstall( $request );
 					}
 					break;
 				case 'activate-plugin':
-					if ( ! current_user_can( 'activate_plugins' ) ) {
+					if ( ! current_user_can( 'activate_plugin', (string) $request->get_param( 'plugin' ) ) || ( is_multisite() && is_network_only_plugin( (string) $request->get_param( 'plugin' ) ) ) ) {
 						$data = new WP_Error( 'permission_denied', 'You do not have permission to activate plugins.', 403 );
-					} else if ( ! $request->get_param( 'plugin' ) ) {
+					} elseif ( ! $request->get_param( 'plugin' ) ) {
 						$data = new WP_Error( 'invalid_request', 'Invalid Plugin.', 400 );
 					} else {
 						$data = static::activate_plugin( $request );
@@ -172,13 +178,17 @@ class Ajax {
 	protected static function get_demo_by_id( WP_REST_Request $request ) {
 		$server = new DemoServer();
 
-		$data = $server->fetch_demo( $request->get_param( 'id' ) );
+		$data = $server->fetch_demo( absint( $request->get_param( 'id' ) ) );
+
+		if ( is_wp_error( $data ) ) {
+			return $data;
+		}
 
 		$demo_modal = new DemoDataModel( $data );
 
-		$is_pro                      = $demo_modal->is_pro();
-		$is_licensed                 = apply_filters( 'demo_importer_plus_pro_active', false ) === true;
-		$data[ '__importer_config' ] = array(
+		$is_pro                    = $demo_modal->is_pro();
+		$is_licensed               = apply_filters( 'demo_importer_plus_pro_active', false ) === true;
+		$data['__importer_config'] = array(
 			'is_pro'           => $is_pro,
 			'is_licensed'      => $is_licensed,
 			'is_pro_installed' => apply_filters( 'demo_importer_plus_is_pro', false ),
@@ -227,17 +237,17 @@ class Ajax {
 	 */
 	protected static function cleanup_previous_site( $request ) {
 
-		$method = $_SERVER[ 'REQUEST_METHOD' ] ?? 'GET';
+		$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 		$step   = $request->get_param( 'step' ) ?? '';
 
-		$steps_and_methods = [
+		$steps_and_methods = array(
 			'prepare'                => WP_REST_Server::READABLE,
 			'reset'                  => WP_REST_Server::CREATABLE,
 			'delete_site_customizer' => WP_REST_Server::CREATABLE,
 			'delete_site_options'    => WP_REST_Server::CREATABLE,
 			'delete_site_widgets'    => WP_REST_Server::CREATABLE,
 			'delete_site_content'    => WP_REST_Server::READABLE,
-		];
+		);
 
 		if ( ! isset( $steps_and_methods[ $step ] ) || $steps_and_methods[ $step ] !== $method ) {
 			return new WP_Error( 'invalid_request', __( 'Invalid request.', 'demo-importer-plus' ) );
@@ -296,7 +306,7 @@ class Ajax {
 	 * @return WP_Error|array
 	 * @since 2.0.0
 	 */
-	protected static function test_server_connection( WP_REST_Request $request ) {
+	protected static function test_server_connection( WP_REST_Request $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- every route handler gets the request from the shared dispatcher.
 		$server = new DemoServer();
 
 		return $server->test_connection();
@@ -310,13 +320,13 @@ class Ajax {
 	 * @return array
 	 * @since 2.0.0
 	 */
-	protected static function check_server_config( WP_REST_Request $request ): array {
+	protected static function check_server_config( WP_REST_Request $request ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- every route handler gets the request from the shared dispatcher.
 
 		$config = array(
-			'max_execution_time'  => @ini_get( 'max_execution_time' ),
-			'memory_limit'        => @ini_get( 'memory_limit' ),
-			'post_max_size'       => @ini_get( 'post_max_size' ),
-			'upload_max_filesize' => @ini_get( 'upload_max_filesize' ),
+			'max_execution_time'  => ini_get( 'max_execution_time' ),
+			'memory_limit'        => ini_get( 'memory_limit' ),
+			'post_max_size'       => ini_get( 'post_max_size' ),
+			'upload_max_filesize' => ini_get( 'upload_max_filesize' ),
 		);
 
 		$server = new DemoServer();
@@ -333,7 +343,7 @@ class Ajax {
 	 * @since 2.0.0
 	 */
 	protected static function get_required_plugins( WP_REST_Request $request ) {
-		$demo_id = $request->get_param( 'id' );
+		$demo_id = absint( $request->get_param( 'id' ) );
 
 		$server = new DemoServer();
 
@@ -354,8 +364,8 @@ class Ajax {
 		$required_plugins = $demo_data_model->get_required_plugins();
 
 		foreach ( $required_plugins as &$required_plugin ) {
-			$required_plugin[ 'installed' ] = isset( $site_plugins[ $required_plugin[ 'init' ] ] );
-			$required_plugin[ 'active' ]    = is_plugin_active( $required_plugin[ 'init' ] );
+			$required_plugin['installed'] = isset( $site_plugins[ $required_plugin['init'] ] );
+			$required_plugin['active']    = is_plugin_active( $required_plugin['init'] );
 		}
 
 		return static::sort_plugins_by_dependencies( $required_plugins );
@@ -368,7 +378,7 @@ class Ajax {
 	 *
 	 * @return WP_error|array
 	 */
-	protected static function do_reinstall( WP_REST_Request $request ) {
+	protected static function do_reinstall( WP_REST_Request $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- every route handler gets the request from the shared dispatcher.
 		$site_reset = new SiteReset();
 
 		$result = $site_reset->reset();
@@ -406,7 +416,7 @@ class Ajax {
 
 		return array(
 			'success' => true,
-			'message' => sprintf( __( 'Plugin "%s" is Activated', 'demo-importer-plus' ), $data[ 'Name' ] ?? 'Unknown' ),
+			'message' => sprintf( __( 'Plugin "%s" is Activated', 'demo-importer-plus' ), $data['Name'] ?? 'Unknown' ),
 			'data'    => $data,
 		);
 	}
@@ -441,24 +451,30 @@ class Ajax {
 			return $plugins;
 		}
 
-		$dependencies = array_map( function ( $dep ) {
-			return (array) $dep;
-		}, $dependencies );
+		$dependencies = array_map(
+			function ( $dep ) {
+				return (array) $dep;
+			},
+			$dependencies
+		);
 
-		usort( $plugins, function ( $a, $b ) use ( $dependencies ) {
-			$a_slug = $a[ 'slug' ] ?? '';
-			$b_slug = $b[ 'slug' ] ?? '';
+		usort(
+			$plugins,
+			function ( $a, $b ) use ( $dependencies ) {
+				$a_slug = $a['slug'] ?? '';
+				$b_slug = $b['slug'] ?? '';
 
-			if ( isset( $dependencies[ $a_slug ] ) && in_array( $b_slug, $dependencies[ $a_slug ], true ) ) {
-				return 1;
+				if ( isset( $dependencies[ $a_slug ] ) && in_array( $b_slug, $dependencies[ $a_slug ], true ) ) {
+					return 1;
+				}
+
+				if ( isset( $dependencies[ $b_slug ] ) && in_array( $a_slug, $dependencies[ $b_slug ], true ) ) {
+					return -1;
+				}
+
+				return 0;
 			}
-
-			if ( isset( $dependencies[ $b_slug ] ) && in_array( $a_slug, $dependencies[ $b_slug ], true ) ) {
-				return -1;
-			}
-
-			return 0;
-		} );
+		);
 
 		return $plugins;
 	}
@@ -487,6 +503,7 @@ class Ajax {
 	 * @param WP_REST_Request $request
 	 *
 	 * @return WP_Error|array
+	 * @since 2.0.14 Always writes to the attachment's own file, never a path stored in its meta, and sanitizes a fetched SVG.
 	 */
 	protected static function update_attachment( WP_REST_Request $request ) {
 		$attachment = absint( $request->get_param( 'attachment' ) );
@@ -497,18 +514,22 @@ class Ajax {
 			return new WP_Error( 'invalid_attachment', 'Attachment has nothing to update.', 400 );
 		}
 
-		$upload = $_upload_meta[ 'upload' ];
+		$upload         = $_upload_meta['upload'];
+		$upload['file'] = get_attached_file( $attachment, true );
 
-		// Paths saved before `_upload_meta` was slashed lost their backslashes on Windows
-		// (`C:\laragon\...` became `C:laragon...`). Fall back to the attachment's own file then.
-		if ( empty( $upload[ 'file' ] ) || ! file_exists( $upload[ 'file' ] ) ) {
-			$upload[ 'file' ] = get_attached_file( $attachment, true );
+		if ( empty( $upload['file'] ) ) {
+			return new WP_Error( 'invalid_attachment', 'Attachment has no file.', 400 );
 		}
 
-		$result = demo_importer_plus_replace_placeholder_with_media( $_upload_meta[ 'remote_url' ], $upload );
+		$result = demo_importer_plus_replace_placeholder_with_media( $_upload_meta['remote_url'], $upload );
+
+		if ( ! is_wp_error( $result ) && ! \Demo_Importer_Plus_WXR_Importer::sanitize_svg_path( $upload['file'] ) ) {
+			wp_delete_file( $upload['file'] );
+			$result = new WP_Error( 'invalid_svg', 'Invalid SVG file.', 400 );
+		}
 
 		if ( ! is_wp_error( $result ) ) {
-			$attachment_metadata = wp_generate_attachment_metadata( $attachment, $upload[ 'file' ] );
+			$attachment_metadata = wp_generate_attachment_metadata( $attachment, $upload['file'] );
 			wp_update_attachment_metadata( $attachment, $attachment_metadata );
 			delete_post_meta( $attachment, '_upload_meta' );
 
@@ -520,7 +541,5 @@ class Ajax {
 		}
 
 		return $result;
-
 	}
-
 }

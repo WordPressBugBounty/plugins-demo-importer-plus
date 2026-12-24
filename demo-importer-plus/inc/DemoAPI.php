@@ -5,17 +5,18 @@ namespace KraftPlugins\DemoImporterPlus;
 class DemoAPI {
 	protected static string $endpoint = '';
 
-	public function __construct () {
+	public function __construct() {
 		static::$endpoint = rtrim( trim( DEMO_IMPORTER_PLUS_MAIN_DEMO_URI ), '/' ) . '/wp-json/demoimporterplusapi/v1/dipa-demos/';
 	}
 
 
-	public static function fetch ( $id ) {
+	public static function fetch( $id ) {
 
 		static::$endpoint = rtrim( trim( DEMO_IMPORTER_PLUS_MAIN_DEMO_URI ), '/' ) . '/wp-json/demoimporterplusapi/v1/dipa-demos/';
 
-		if ( $data = get_transient( "demo_importer_plus_import_data_{$id}" ) ) {
-			return (object)$data;
+		$data = get_transient( "demo_importer_plus_import_data_{$id}" );
+		if ( $data ) {
+			return (object) $data;
 		}
 
 		$response = wp_remote_get( self::$endpoint . $id );
@@ -26,6 +27,6 @@ class DemoAPI {
 		$body = wp_remote_retrieve_body( $response );
 		$data = json_decode( $body, true );
 
-		return (object)$data;
+		return (object) $data;
 	}
 }

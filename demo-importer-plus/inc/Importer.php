@@ -20,6 +20,4 @@ class Importer {
 	public function __construct() {
 		$this->logger = new Logger();
 	}
-
-
 }

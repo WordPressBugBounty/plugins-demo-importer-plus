@@ -7,8 +7,9 @@
  * Author URI:      https://kraftplugins.com/
  * Text Domain:     demo-importer-plus
  * Domain Path:     /languages
- * Version:         2.0.13
- * Tested up to:    6.8
+ * Version:         2.0.14
+ * Tested up to:    7.2
+ * Requires PHP:    8.1
  *
  * @package         Demo Importer Plus
  */
@@ -21,7 +22,7 @@ if ( ! defined( 'DEMO_IMPORTER_PLUS_NAME' ) ) {
 }
 
 if ( ! defined( 'DEMO_IMPORTER_PLUS_VER' ) ) {
-	define( 'DEMO_IMPORTER_PLUS_VER', '2.0.13' );
+	define( 'DEMO_IMPORTER_PLUS_VER', '2.0.14' );
 }
 
 if ( ! defined( 'DEMO_IMPORTER_PLUS_FILE' ) ) {

@@ -119,7 +119,6 @@ if ( ! class_exists( 'Demo_Importer_Plus_Batch_Processing_Misc' ) ) :
 			endif;
 			return null;
 		}
-
 	}
 
 	/**

@@ -130,7 +130,6 @@ if ( ! class_exists( 'Demo_Importer_Plus_Batch_Processing' ) ) :
 			$this->log( 'Dispatch the Queue!' );
 
 			self::$process_site_importer->save()->dispatch();
-
 		}
 
 		/**
@@ -178,7 +177,7 @@ if ( ! class_exists( 'Demo_Importer_Plus_Batch_Processing' ) ) :
 		 */
 		public function start_process_single( $page_id ) {
 
-			error_log( __METHOD__ );
+			error_log( __METHOD__ ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- existing trace of single-page imports; kept as is to avoid changing log output.
 
 			// Allow unfiltered uploads only for specific file types during import.
 			add_filter( 'elementor/files/allow_unfiltered_upload', array( $this, 'allow_safe_unfiltered_upload' ), 9898 );
@@ -214,20 +213,20 @@ if ( ! class_exists( 'Demo_Importer_Plus_Batch_Processing' ) ) :
 		 * Skip Image from Batch Processing.
 		 *
 		 * @param boolean $can_process Batch process image status.
-		 * @param array $attachment Batch process image input.
+		 * @param array   $attachment Batch process image input.
 		 *
 		 * @return boolean
 		 */
 		public function skip_image( $can_process, $attachment ) {
 
-			if ( isset( $attachment[ 'url' ] ) && ! empty( $attachment[ 'url' ] ) ) {
+			if ( isset( $attachment['url'] ) && ! empty( $attachment['url'] ) ) {
 
-				if ( strpos( $attachment[ 'url' ], site_url() ) !== false ) {
+				if ( strpos( $attachment['url'], site_url() ) !== false ) {
 					return true;
 				}
 
 				if (
-					strpos( $attachment[ 'url' ], DEMO_IMPORTER_PLUS_MAIN_DEMO_URI ) !== false
+					strpos( $attachment['url'], DEMO_IMPORTER_PLUS_MAIN_DEMO_URI ) !== false
 				) {
 					return false;
 				}
@@ -278,7 +277,6 @@ if ( ! class_exists( 'Demo_Importer_Plus_Batch_Processing' ) ) :
 
 				self::$process_all->save()->dispatch();
 			}
-
 		}
 
 		/**
@@ -348,7 +346,6 @@ if ( ! class_exists( 'Demo_Importer_Plus_Batch_Processing' ) ) :
 			// SVG files are sanitized in the Image Importer class.
 			return true;
 		}
-
 	}
 
 	/**

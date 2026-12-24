@@ -91,7 +91,7 @@ class SiteOptionsImporter {
 			'wptravelengine_since',
 		);
 
-		return apply_filters( 'demo-importer-plus:importable-site-options', $default_options );
+		return apply_filters( 'demo-importer-plus:importable-site-options', $default_options ); // phpcs:ignore WordPress.NamingConventions.ValidHookName.UseUnderscores -- public filter name used by themes; renaming it would break their callbacks.
 	}
 
 	/**
@@ -127,11 +127,11 @@ class SiteOptionsImporter {
 	 */
 	protected function set_woocommerce_product_cat( array $cats = array() ) {
 		foreach ( $cats as $key => $cat ) {
-			if ( ! empty( $cat[ 'slug' ] ) && ! empty( $cat[ 'thumbnail_src' ] ) ) {
-				$image = (object) demo_importer_plus_sideload_image( $cat[ 'thumbnail_src' ] );
+			if ( ! empty( $cat['slug'] ) && ! empty( $cat['thumbnail_src'] ) ) {
+				$image = (object) demo_importer_plus_sideload_image( $cat['thumbnail_src'] );
 				if ( ! is_wp_error( $image ) ) {
 					if ( ! empty( $image->attachment_id ) ) {
-						$term = get_term_by( 'slug', $cat[ 'slug' ], 'product_cat' );
+						$term = get_term_by( 'slug', $cat['slug'], 'product_cat' );
 						if ( is_object( $term ) ) {
 							update_term_meta( $term->term_id, 'thumbnail_id', $image->attachment_id );
 						}
@@ -177,8 +177,8 @@ class SiteOptionsImporter {
 		);
 
 		$query = get_posts( $args );
-		if ( isset( $query[ 0 ]->ID ) ) {
-			update_option( 'elementor_active_kit', $query[ 0 ]->ID );
+		if ( isset( $query[0]->ID ) ) {
+			update_option( 'elementor_active_kit', $query[0]->ID );
 		}
 	}
 
@@ -186,10 +186,10 @@ class SiteOptionsImporter {
 	 * Update Page ID by Option Value.
 	 *
 	 * @param string $option_name Option name.
-	 * @param mixed $option_value Option value.
+	 * @param mixed  $option_value Option value.
 	 */
 	protected function update_page_id_by_option_value( string $option_name, $option_value ) {
-		$page = get_page_by_title( $option_value );
+		$page = demo_importer_plus_get_page_by_title( $option_value );
 		if ( is_object( $page ) ) {
 			update_option( $option_name, $page->ID );
 		}
@@ -224,7 +224,7 @@ class SiteOptionsImporter {
 					case 'woocommerce_change_password_page_title':
 					case 'woocommerce_logout_page_title':
 						$option_name = str_replace( '_title', '_id', $option_name );
-						$page        = get_page_by_title( $option_value );
+						$page        = demo_importer_plus_get_page_by_title( $option_value );
 						if ( is_object( $page ) ) {
 							update_option( $option_name, $page->ID );
 						}
@@ -257,10 +257,9 @@ class SiteOptionsImporter {
 						}
 						break;
 
-				case 'wp_travel_engine_settings':
-					$this->import_wte_settings_with_remapping( $option_value );
-					break;
-
+					case 'wp_travel_engine_settings':
+						$this->import_wte_settings_with_remapping( $option_value );
+						break;
 
 					default:
 						update_option( $option_name, $option_value );
@@ -275,7 +274,6 @@ class SiteOptionsImporter {
 		update_option( static::$cache_option_name, $cleanup_options );
 
 		return $options;
-
 	}
 
 	/**

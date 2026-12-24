@@ -43,11 +43,12 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Importer_Log' ) ) :
 		private function __construct() {
 
 			add_action( 'admin_init', array( $this, 'has_file_read_write' ) );
-
 		}
 
 		/**
 		 * Check file read/write permissions and process.
+		 *
+		 * @since 2.0.14 No longer allows Elementor unfiltered uploads site-wide; the import scopes its own.
 		 */
 		public function has_file_read_write() {
 
@@ -62,8 +63,6 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Importer_Log' ) ) :
 			self::set_log_file();
 
 			add_action( 'demo_importer_plus_sites_import_start', array( $this, 'start' ), 10, 2 );
-
-			add_filter( 'elementor/files/allow_unfiltered_upload', '__return_true', 9898 );
 		}
 
 		/**
@@ -127,7 +126,7 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Importer_Log' ) ) :
 		 * @param  array  $data         Import Data.
 		 * @param  string $demo_api_uri Import site API URL.
 		 */
-		public function start( $data = array(), $demo_api_uri = '' ) {
+		public function start( $data = array(), $demo_api_uri = '' ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- callback of demo_importer_plus_sites_import_start (2 arguments).
 
 			self::add( 'Started Import Process' );
 
@@ -152,7 +151,6 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Importer_Log' ) ) :
 			self::add( 'WHY IMPORT PROCESS CAN FAIL? READ THIS - ' );
 			self::add( 'https://codewing.co/' . PHP_EOL );
 			self::add( '---' . PHP_EOL );
-
 		}
 
 		/**
@@ -446,7 +444,6 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Importer_Log' ) ) :
 			</table>
 			<?php
 		}
-
 	}
 
 	/**

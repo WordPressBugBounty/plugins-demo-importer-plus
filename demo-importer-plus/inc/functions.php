@@ -15,17 +15,17 @@ use KraftPlugins\DemoImporterPlus\DemoServer;
  */
 function demo_importer_plus_replace_placeholder_with_media( string $url, array $upload ) {
 
-	$response = wp_remote_get(
+	$response = wp_safe_remote_get(
 		$url,
 		array(
 			'stream'   => true,
-			'filename' => $upload[ 'file' ],
+			'filename' => $upload['file'],
 		)
 	);
 
 	// request failed.
 	if ( is_wp_error( $response ) ) {
-		unlink( $upload[ 'file' ] );
+		wp_delete_file( $upload['file'] );
 
 		return $response;
 	}
@@ -34,7 +34,7 @@ function demo_importer_plus_replace_placeholder_with_media( string $url, array $
 
 	// make sure the fetch was successful.
 	if ( 200 !== $code ) {
-		unlink( $upload[ 'file' ] );
+		wp_delete_file( $upload['file'] );
 
 		return new WP_Error(
 			'import_file_error',
@@ -48,24 +48,24 @@ function demo_importer_plus_replace_placeholder_with_media( string $url, array $
 		);
 	}
 
-	$filesize = filesize( $upload[ 'file' ] );
+	$filesize = filesize( $upload['file'] );
 	$headers  = wp_remote_retrieve_headers( $response );
 
 	// Check if response was compressed - compressed responses have unreliable Content-Length
-	$encoding = wp_remote_retrieve_header( $response, 'content-encoding' );
+	$encoding      = wp_remote_retrieve_header( $response, 'content-encoding' );
 	$is_compressed = in_array( strtolower( $encoding ), array( 'gzip', 'deflate', 'br', 'compress' ), true );
 
 	// Allow filtering to skip size validation if needed
 	$skip_validation = apply_filters( 'demo_importer_plus_skip_size_validation', $is_compressed );
 
-	if ( ! $skip_validation && isset( $headers[ 'content-length' ] ) && $filesize !== (int) $headers[ 'content-length' ] ) {
-		unlink( $upload[ 'file' ] );
+	if ( ! $skip_validation && isset( $headers['content-length'] ) && $filesize !== (int) $headers['content-length'] ) {
+		wp_delete_file( $upload['file'] );
 
 		return new WP_Error( 'import_file_error', __( 'Remote file is incorrect size', 'demo-importer-plus' ) );
 	}
 
 	if ( 0 === $filesize ) {
-		unlink( $upload[ 'file' ] );
+		wp_delete_file( $upload['file'] );
 
 		return new WP_Error( 'import_file_error', __( 'Zero size file downloaded', 'demo-importer-plus' ) );
 	}
@@ -96,15 +96,15 @@ endif;
  * Clean variables using sanitize_text_field. Arrays are cleaned recursively.
  * Non-scalar values are ignored.
  *
- * @param string|array $var Data to sanitize.
+ * @param string|array $value Data to sanitize.
  *
  * @return string|array
  */
-function demo_importer_plus_clean_vars( $var ) {
-	if ( is_array( $var ) ) {
-		return array_map( 'demo_importer_plus_clean_vars', $var );
+function demo_importer_plus_clean_vars( $value ) {
+	if ( is_array( $value ) ) {
+		return array_map( 'demo_importer_plus_clean_vars', $value );
 	} else {
-		return is_scalar( $var ) ? sanitize_text_field( $var ) : $var;
+		return is_scalar( $value ) ? sanitize_text_field( $value ) : $value;
 	}
 }
 
@@ -115,7 +115,6 @@ function demo_importer_plus_clean_vars( $var ) {
  *
  * @return array
  * @since 2.0.0
- *
  */
 function demo_importer_plug_check_plugin_status( $plugin ) {
 	$active_plugins = get_option( 'active_plugins' );
@@ -173,19 +172,19 @@ function demo_importer_plus_sideload_image( string $file ) {
 	if ( ! empty( $file ) ) {
 
 		preg_match( '/[^\?]+\.(jpe?g|jpe|svg|gif|png)\b/i', $file, $matches );
-		$file_array           = array();
-		$file_array[ 'name' ] = basename( $matches[ 0 ] );
+		$file_array         = array();
+		$file_array['name'] = basename( $matches[0] );
 
-		$file_array[ 'tmp_name' ] = download_url( $file );
+		$file_array['tmp_name'] = download_url( $file );
 
-		if ( is_wp_error( $file_array[ 'tmp_name' ] ) ) {
-			return $file_array[ 'tmp_name' ];
+		if ( is_wp_error( $file_array['tmp_name'] ) ) {
+			return $file_array['tmp_name'];
 		}
 
 		$id = media_handle_sideload( $file_array, 0 );
 
 		if ( is_wp_error( $id ) ) {
-			unlink( $file_array[ 'tmp_name' ] );
+			wp_delete_file( $file_array['tmp_name'] );
 
 			return $id;
 		}
@@ -194,8 +193,8 @@ function demo_importer_plus_sideload_image( string $file ) {
 		$data->attachment_id = $id;
 		$data->url           = wp_get_attachment_url( $id );
 		$data->thumbnail_url = wp_get_attachment_thumb_url( $id );
-		$data->height        = $meta[ 'height' ] ?? '';
-		$data->width         = $meta[ 'width' ] ?? '';
+		$data->height        = $meta['height'] ?? '';
+		$data->width         = $meta['width'] ?? '';
 	}
 
 	return $data;
@@ -208,4 +207,36 @@ function demo_importer_plus_sideload_image( string $file ) {
  */
 function demo_importer_plus_demo_server(): DemoServer {
 	return new DemoServer();
+}
+
+/**
+ * Get a page by its title, as get_page_by_title() did before its deprecation in WordPress 6.2.
+ * An empty title finds nothing: WP_Query would ignore it and return the oldest page.
+ *
+ * @param string $title Page title.
+ *
+ * @return WP_Post|null
+ * @since 2.0.14
+ */
+function demo_importer_plus_get_page_by_title( $title ) {
+	if ( '' === trim( (string) $title ) ) {
+		return null;
+	}
+
+	$query = new WP_Query(
+		array(
+			'post_type'              => 'page',
+			'title'                  => $title,
+			'post_status'            => 'all',
+			'posts_per_page'         => 1,
+			'no_found_rows'          => true,
+			'ignore_sticky_posts'    => true,
+			'update_post_term_cache' => false,
+			'update_post_meta_cache' => false,
+			'orderby'                => 'post_date ID',
+			'order'                  => 'ASC',
+		)
+	);
+
+	return empty( $query->post ) ? null : $query->post;
 }

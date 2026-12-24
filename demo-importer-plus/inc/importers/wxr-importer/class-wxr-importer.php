@@ -852,7 +852,7 @@ if ( ! class_exists( 'WXR_Importer' ) && class_exists( 'WP_Importer' ) ) :
 		 */
 		protected function process_post( $data, $meta, $comments, $terms ) {
 
-			if ( in_array( $data['post_type'], array( 'booking', 'customer', 'enquiry', 'wte-coupon' ) ) ) {
+			if ( in_array( $data['post_type'], array( 'booking', 'customer', 'enquiry', 'wte-coupon' ), true ) ) {
 				return false;
 			}
 			/**
@@ -2118,7 +2118,7 @@ if ( ! class_exists( 'WXR_Importer' ) && class_exists( 'WP_Importer' ) ) :
 			}
 
 			// fetch the remote url and write it to the placeholder file.
-			$response = wp_remote_get(
+			$response = wp_safe_remote_get(
 				$url,
 				array(
 					'stream'   => true,
@@ -2128,7 +2128,7 @@ if ( ! class_exists( 'WXR_Importer' ) && class_exists( 'WP_Importer' ) ) :
 
 			// request failed.
 			if ( is_wp_error( $response ) ) {
-				unlink( $upload['file'] );
+				wp_delete_file( $upload['file'] );
 
 				return $response;
 			}
@@ -2137,7 +2137,7 @@ if ( ! class_exists( 'WXR_Importer' ) && class_exists( 'WP_Importer' ) ) :
 
 			// make sure the fetch was successful.
 			if ( 200 !== $code ) {
-				unlink( $upload['file'] );
+				wp_delete_file( $upload['file'] );
 
 				return new WP_Error(
 					'import_file_error',
@@ -2162,20 +2162,20 @@ if ( ! class_exists( 'WXR_Importer' ) && class_exists( 'WP_Importer' ) ) :
 			$skip_validation = apply_filters( 'demo_importer_plus_skip_size_validation', $is_compressed );
 
 			if ( ! $skip_validation && isset( $headers['content-length'] ) && $filesize !== (int) $headers['content-length'] ) {
-				unlink( $upload['file'] );
+				wp_delete_file( $upload['file'] );
 
 				return new WP_Error( 'import_file_error', __( 'Remote file is incorrect size', 'demo-importer-plus' ) );
 			}
 
 			if ( 0 === $filesize ) {
-				unlink( $upload['file'] );
+				wp_delete_file( $upload['file'] );
 
 				return new WP_Error( 'import_file_error', __( 'Zero size file downloaded', 'demo-importer-plus' ) );
 			}
 
 			$max_size = (int) $this->max_attachment_size();
 			if ( ! empty( $max_size ) && $filesize > $max_size ) {
-				unlink( $upload['file'] );
+				wp_delete_file( $upload['file'] );
 				/* translators: %s max file size. */
 				$message = sprintf( __( 'Remote file is too large, limit is %s', 'demo-importer-plus' ), size_format( $max_size ) );
 
@@ -2532,14 +2532,14 @@ if ( ! class_exists( 'WXR_Importer' ) && class_exists( 'WP_Importer' ) ) :
 		public function is_valid_meta_key( $key ) {
 			// skip attachment metadata since we'll regenerate it from scratch
 			// skip _edit_lock as not relevant for import.
-			if ( in_array(
+			if ( in_array( // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- import_post_meta_key filter value may come from other plugins; loose match kept.
 				$key,
 				array(
 					'_wp_attached_file',
 					'_wp_attachment_metadata',
 					'_edit_lock',
 				)
-			) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
+			) ) {
 				return false;
 			}
 

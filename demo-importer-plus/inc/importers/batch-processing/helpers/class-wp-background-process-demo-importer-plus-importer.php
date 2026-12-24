@@ -27,13 +27,13 @@ if ( class_exists( 'WP_Background_Process' ) ) :
 		 * in the next pass through. Or, return false to remove the
 		 * item from the queue.
 		 *
-		 * @param object $object Queue item object.
+		 * @param array $item Queue item.
 		 * @return mixed
 		 */
-		protected function task( $object ) {
+		protected function task( $item ) {
 
-			$process = $object['instance'];
-			$method  = $object['method'];
+			$process = $item['instance'];
+			$method  = $item['method'];
 
 			if ( 'import_page_builders' === $method ) {
 				demo_importer_plus_error_log( '-------- Importing Page Builders --------' );
@@ -45,13 +45,13 @@ if ( class_exists( 'WP_Background_Process' ) ) :
 				$process->import_categories();
 			} elseif ( 'import_sites' === $method ) {
 				demo_importer_plus_error_log( '-------- Importing Sites --------' );
-				$page = $object['page'];
+				$page = $item['page'];
 				demo_importer_plus_error_log( 'Inside Batch ' . $page );
 				update_site_option( 'demo-importer-plus-batch-status-string', 'Inside Batch ' . $page, 'no' );
 				$process->import_sites( $page );
 			} elseif ( 'import_blocks' === $method ) {
 				demo_importer_plus_error_log( '-------- Importing Blocks --------' );
-				$page = $object['page'];
+				$page = $item['page'];
 				demo_importer_plus_error_log( 'Inside Batch ' . $page );
 				update_site_option( 'demo-importer-plus-batch-status-string', 'Inside Batch ' . $page, 'no' );
 				$process->import_blocks( $page );
@@ -86,7 +86,6 @@ if ( class_exists( 'WP_Background_Process' ) ) :
 
 			remove_filter( 'elementor/files/allow_unfiltered_upload', '__return_true', 9898 );
 		}
-
 	}
 
 endif;

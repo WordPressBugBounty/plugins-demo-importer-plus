@@ -48,7 +48,7 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Helper' ) ) :
 		 * @param object $attachment Attachment object.
 		 * @param array  $meta        Attachment meta data.
 		 */
-		public function add_svg_image_support( $response, $attachment, $meta ) {
+		public function add_svg_image_support( $response, $attachment, $meta ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- wp_prepare_attachment_for_js passes 3 arguments.
 			if ( ! function_exists( 'simplexml_load_file' ) ) {
 				return $response;
 			}
@@ -246,7 +246,7 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Helper' ) ) :
 
 				// If error storing permanently, unlink.
 				if ( is_wp_error( $id ) ) {
-					unlink( $file_array['tmp_name'] );
+					wp_delete_file( $file_array['tmp_name'] );
 					return $id;
 				}
 
@@ -264,20 +264,19 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Helper' ) ) :
 		/**
 		 * Checks to see whether a string is an image url or not.
 		 *
-		 * @param string $string The string to check.
+		 * @param string $value The string to check.
 		 * @return bool Whether the string is an image url or not.
 		 */
-		public static function is_image_url( $string = '' ) {
-			if ( is_string( $string ) ) {
+		public static function is_image_url( $value = '' ) {
+			if ( is_string( $value ) ) {
 
-				if ( preg_match( '/\.(jpg|jpeg|svg|png|gif)/i', $string ) ) {
+				if ( preg_match( '/\.(jpg|jpeg|svg|png|gif)/i', $value ) ) {
 					return true;
 				}
 			}
 
 			return false;
 		}
-
 	}
 
 	/**

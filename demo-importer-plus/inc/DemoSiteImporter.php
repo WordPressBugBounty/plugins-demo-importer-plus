@@ -40,7 +40,8 @@ class DemoSiteImporter extends Importer {
 			array(
 				'path'     => '',
 				'filename' => 'demo-importer-plus-backup-' . gmdate( 'd-M-Y-h-i-s' ) . '.json',
-			) );
+			)
+		);
 
 		$old_settings = get_option( 'demo-importer-plus-settings', array() );
 
@@ -57,30 +58,34 @@ class DemoSiteImporter extends Importer {
 
 		$demo_site_data = $server->fetch_demo( $this->demo_id );
 
+		if ( is_wp_error( $demo_site_data ) ) {
+			return $demo_site_data;
+		}
+
 		switch ( $this->step ) {
 			case 'import_customizer':
 				$customizer_importer = new CustomizerImporter();
-				$customizer_importer->import_customizer( $demo_site_data[ 'customizer-data' ] ?? array() );
+				$customizer_importer->import_customizer( $demo_site_data['customizer-data'] ?? array() );
 
 				return array();
 			case 'prepare_wxr_file':
 				$wxr_importer = new WXRImporter();
 
-				return $wxr_importer->download_wxr_file( $demo_site_data[ 'wxr-path' ] );
+				return $wxr_importer->download_wxr_file( $demo_site_data['wxr-path'] );
 			case 'import_from_wxr':
 				$wxr_importer = new WXRImporter();
 
-				$file = $wxr_importer->download_wxr_file( $demo_site_data[ 'wxr-path' ] );
+				$file = $wxr_importer->download_wxr_file( $demo_site_data['wxr-path'] );
 
 				if ( is_wp_error( $file ) ) {
 					return $file;
 				}
 
-				return $wxr_importer->import( $file[ 'file' ] );
+				return $wxr_importer->import( $file['file'] );
 			case 'import_site_options':
 				$site_options_importer = new SiteOptionsImporter();
-				if ( isset( $demo_site_data[ 'site-option' ] ) ) {
-					$site_options_importer->import( $demo_site_data[ 'site-option' ] );
+				if ( isset( $demo_site_data['site-option'] ) ) {
+					$site_options_importer->import( $demo_site_data['site-option'] );
 				}
 
 				return array(
@@ -89,7 +94,7 @@ class DemoSiteImporter extends Importer {
 			case 'import_widgets':
 				$widget_importer = new WidgetsImporter();
 
-				$widgets_data = $demo_site_data[ 'widgets-data' ] ?? array();
+				$widgets_data = $demo_site_data['widgets-data'] ?? array();
 				if ( is_string( $widgets_data ) ) {
 					try {
 						$widgets_data = json_decode( $widgets_data, true );
@@ -102,6 +107,5 @@ class DemoSiteImporter extends Importer {
 			default:
 				return new WP_Error( 'missing_params', __( 'Missing step parameter', 'demo-importer-plus' ) );
 		}
-
 	}
 }

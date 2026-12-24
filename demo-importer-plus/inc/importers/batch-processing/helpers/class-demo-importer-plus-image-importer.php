@@ -293,7 +293,7 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Image_Importer' ) ) :
 				return new WP_Error( 'svg_sanitizer_missing', 'SVG Sanitizer library is not loaded.' );
 			}
 
-			$sanitizer = new \enshrined\svgSanitize\Sanitizer();
+			$sanitizer         = new \enshrined\svgSanitize\Sanitizer();
 			$sanitized_content = $sanitizer->sanitize( $file_content );
 
 			if ( false === $sanitized_content || empty( $sanitized_content ) ) {
@@ -333,7 +333,7 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Image_Importer' ) ) :
 
 			// Check file size limit (10MB default).
 			$content_length = wp_remote_retrieve_header( $response, 'content-length' );
-			$max_size = apply_filters( 'demo_importer_plus_max_file_size', 10 * 1024 * 1024 ); // 10MB.
+			$max_size       = apply_filters( 'demo_importer_plus_max_file_size', 10 * 1024 * 1024 ); // 10MB.
 
 			if ( $content_length && $content_length > $max_size ) {
 				return new WP_Error(
@@ -344,7 +344,6 @@ if ( ! class_exists( 'Demo_Importer_Plus_Sites_Image_Importer' ) ) :
 
 			return true;
 		}
-
 	}
 
 	/**

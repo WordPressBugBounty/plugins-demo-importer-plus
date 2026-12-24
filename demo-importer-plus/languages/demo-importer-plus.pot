@@ -2,10 +2,10 @@
 # This file is distributed under the same license as the Demo Importer Plus package.
 msgid ""
 msgstr ""
-"Project-Id-Version: Demo Importer Plus 2.0.13\n"
+"Project-Id-Version: Demo Importer Plus 2.0.14\n"
 "Report-Msgid-Bugs-To: "
 "https://wordpress.org/support/plugin/demo-importer-plus\n"
-"POT-Creation-Date: 2026-12-21 09:52:58+00:00\n"
+"POT-Creation-Date: 2026-12-24 10:05:26+00:00\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -40,39 +40,39 @@ msgid ""
 "page builder from the list below."
 msgstr ""
 
-#: inc/Ajax.php:190 inc/classes/class-demo-importer-plus.php:141
+#: inc/Ajax.php:200 inc/classes/class-demo-importer-plus.php:140
 msgid "Get Pro"
 msgstr ""
 
-#: inc/Ajax.php:191 inc/classes/class-demo-importer-plus.php:142
+#: inc/Ajax.php:201 inc/classes/class-demo-importer-plus.php:141
 msgid "Activate License"
 msgstr ""
 
-#: inc/Ajax.php:243
+#: inc/Ajax.php:253
 msgid "Invalid request."
 msgstr ""
 
-#: inc/Ajax.php:286
+#: inc/Ajax.php:296
 msgid "Page has been imported successfully."
 msgstr ""
 
-#: inc/Ajax.php:409
+#: inc/Ajax.php:419
 msgid "Plugin \"%s\" is Activated"
 msgstr ""
 
-#: inc/DemoServer.php:272
+#: inc/DemoServer.php:288
 msgid "Invalid response code from server"
 msgstr ""
 
-#: inc/DemoServer.php:279
+#: inc/DemoServer.php:295
 msgid "Server connection successful."
 msgstr ""
 
-#: inc/DemoSiteImporter.php:103
+#: inc/DemoSiteImporter.php:108
 msgid "Missing step parameter"
 msgstr ""
 
-#: inc/PluginManagement.php:116
+#: inc/PluginManagement.php:114
 msgid ""
 "Insufficient Permission. Please contact your Super Admin to allow the "
 "install required plugin permissions."
@@ -82,32 +82,34 @@ msgstr ""
 msgid "Invalid step"
 msgstr ""
 
-#: inc/PreviousSiteCleanup.php:90 inc/PreviousSiteCleanup.php:103
-#: inc/PreviousSiteCleanup.php:117
-#: inc/classes/class-demo-importer-plus-ajax.php:71
-#: inc/classes/class-demo-importer-plus-ajax.php:148
-#: inc/classes/class-demo-importer-plus-ajax.php:172
-#: inc/classes/class-demo-importer-plus-ajax.php:336
-#: inc/classes/class-demo-importer-plus-ajax.php:518
-#: inc/classes/class-demo-importer-plus-ajax.php:558
-#: inc/classes/class-demo-importer-plus-ajax.php:617
-#: inc/classes/class-demo-importer-plus-sites-importer.php:129
-#: inc/classes/class-demo-importer-plus-sites-importer.php:182
-#: inc/classes/class-demo-importer-plus-sites-importer.php:246
-#: inc/classes/class-demo-importer-plus-sites-importer.php:319
-#: inc/classes/class-demo-importer-plus-sites-importer.php:373
-#: inc/classes/class-demo-importer-plus-sites-importer.php:564
-#: inc/classes/class-demo-importer-plus-sites-importer.php:695
-#: inc/classes/class-demo-importer-plus-sites-importer.php:722
-#: inc/classes/class-demo-importer-plus-sites-importer.php:755
-#: inc/classes/class-demo-importer-plus-sites-importer.php:819
-#: inc/classes/class-demo-importer-plus-sites-importer.php:860
-#: inc/classes/class-demo-importer-plus-sites-importer.php:896
-#: inc/importers/wxr-importer/class-demo-importer-plus-wxr-importer.php:299
+#: inc/PreviousSiteCleanup.php:89 inc/PreviousSiteCleanup.php:102
+#: inc/PreviousSiteCleanup.php:116
+#: inc/classes/class-demo-importer-plus-ajax.php:72
+#: inc/classes/class-demo-importer-plus-ajax.php:82
+#: inc/classes/class-demo-importer-plus-ajax.php:158
+#: inc/classes/class-demo-importer-plus-ajax.php:187
+#: inc/classes/class-demo-importer-plus-ajax.php:243
+#: inc/classes/class-demo-importer-plus-ajax.php:353
+#: inc/classes/class-demo-importer-plus-ajax.php:534
+#: inc/classes/class-demo-importer-plus-ajax.php:568
+#: inc/classes/class-demo-importer-plus-ajax.php:627
+#: inc/classes/class-demo-importer-plus-sites-importer.php:128
+#: inc/classes/class-demo-importer-plus-sites-importer.php:174
+#: inc/classes/class-demo-importer-plus-sites-importer.php:237
+#: inc/classes/class-demo-importer-plus-sites-importer.php:308
+#: inc/classes/class-demo-importer-plus-sites-importer.php:355
+#: inc/classes/class-demo-importer-plus-sites-importer.php:536
+#: inc/classes/class-demo-importer-plus-sites-importer.php:667
+#: inc/classes/class-demo-importer-plus-sites-importer.php:692
+#: inc/classes/class-demo-importer-plus-sites-importer.php:723
+#: inc/classes/class-demo-importer-plus-sites-importer.php:786
+#: inc/classes/class-demo-importer-plus-sites-importer.php:826
+#: inc/classes/class-demo-importer-plus-sites-importer.php:861
+#: inc/importers/wxr-importer/class-demo-importer-plus-wxr-importer.php:335
 msgid "You are not allowed to perform this action"
 msgstr ""
 
-#: inc/PreviousSiteCleanup.php:137
+#: inc/PreviousSiteCleanup.php:135
 msgid "Deleted Term: %s"
 msgstr ""
 
@@ -301,154 +303,158 @@ msgstr ""
 msgid "Could not update comment #%d with mapped data"
 msgstr ""
 
-#: inc/WidgetsImporter.php:87
+#: inc/WidgetsImporter.php:85
 #: inc/importers/class-demo-importer-plus-widget-importer.php:108
 msgid "Widget area does not exist in theme (using Inactive)"
 msgstr ""
 
-#: inc/WidgetsImporter.php:107
+#: inc/WidgetsImporter.php:105
 #: inc/importers/class-demo-importer-plus-widget-importer.php:130
 msgid "Site does not support widget"
 msgstr ""
 
-#: inc/WidgetsImporter.php:127
+#: inc/WidgetsImporter.php:125
 #: inc/importers/class-demo-importer-plus-widget-importer.php:151
 msgid "Widget already exists"
 msgstr ""
 
-#: inc/WidgetsImporter.php:190
+#: inc/WidgetsImporter.php:188
 #: inc/importers/class-demo-importer-plus-widget-importer.php:216
 msgid "Imported"
 msgstr ""
 
-#: inc/WidgetsImporter.php:193
+#: inc/WidgetsImporter.php:191
 #: inc/importers/class-demo-importer-plus-widget-importer.php:219
 msgid "Imported to Inactive"
 msgstr ""
 
-#: inc/WidgetsImporter.php:198
+#: inc/WidgetsImporter.php:196
 #: inc/importers/class-demo-importer-plus-widget-importer.php:224
 msgid "No Title"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:75
+#: inc/classes/class-demo-importer-plus-ajax.php:76
 msgid "Invalid API URL"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:88
+#: inc/classes/class-demo-importer-plus-ajax.php:95
 msgid "Invalid Post Meta"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:95
+#: inc/classes/class-demo-importer-plus-ajax.php:105
 msgid "Invalid Post ID or Elementor Meta"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:158
+#: inc/classes/class-demo-importer-plus-ajax.php:165
+msgid "This theme is not available on this site."
+msgstr ""
+
+#: inc/classes/class-demo-importer-plus-ajax.php:173
 msgid "Theme Activated"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:178
+#: inc/classes/class-demo-importer-plus-ajax.php:193
 msgid "Provided API URL is empty! Please try again!"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:290
+#: inc/classes/class-demo-importer-plus-ajax.php:307
 msgid "Error: You don't have the required permissions to install plugins."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:321
+#: inc/classes/class-demo-importer-plus-ajax.php:338
 msgid "Plugin Activated"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:482
+#: inc/classes/class-demo-importer-plus-ajax.php:498
 msgid "User does not have permission!"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:545
-#: inc/classes/class-demo-importer-plus-sites-importer.php:166
+#: inc/classes/class-demo-importer-plus-ajax.php:557
+#: inc/classes/class-demo-importer-plus-sites-importer.php:161
 msgid "Customizer data is empty!"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:562
-#: inc/classes/class-demo-importer-plus-sites-importer.php:186
+#: inc/classes/class-demo-importer-plus-ajax.php:572
+#: inc/classes/class-demo-importer-plus-sites-importer.php:178
 msgid ""
 "If XMLReader is not available, it imports all other settings and only skips "
 "XML import. This creates an incomplete website. We should bail early and "
 "not import anything if this is not present."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:590
-#: inc/classes/class-demo-importer-plus-sites-importer.php:217
+#: inc/classes/class-demo-importer-plus-ajax.php:600
+#: inc/classes/class-demo-importer-plus-sites-importer.php:209
 msgid "There was an error downloading the XML file."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-ajax.php:604
-#: inc/classes/class-demo-importer-plus-sites-importer.php:231
+#: inc/classes/class-demo-importer-plus-ajax.php:614
+#: inc/classes/class-demo-importer-plus-sites-importer.php:223
 msgid "Invalid site XML file!"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:89
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:88
 msgid "Required File Permissions to import the templates are missing."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:91
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:90
 msgid "This is usually due to inconsistent file permissions."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:94
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:93
 msgid ""
 "You can easily update permissions by adding the following code into the "
 "wp-config.php file."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:233
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:231
 msgid "Enabled"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:236
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:234
 msgid "Disabled"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:305
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:349
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:303
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:347
 msgid "Yes"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:308
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:352
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:306
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:350
 msgid "No"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:364
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:362
 msgid "You currently have no scheduled cron events."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer.php:136
-#: inc/classes/class-demo-importer-plus-sites-importer.php:326
-#: inc/classes/class-demo-importer-plus-sites-importer.php:380
+#: inc/classes/class-demo-importer-plus-sites-importer.php:135
+#: inc/classes/class-demo-importer-plus-sites-importer.php:315
+#: inc/classes/class-demo-importer-plus-sites-importer.php:362
 msgid "Requires Demo ID."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer.php:354
+#: inc/classes/class-demo-importer-plus-sites-importer.php:339
 msgid "Site options are empty!"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer.php:412
+#: inc/classes/class-demo-importer-plus-sites-importer.php:389
 msgid "Widget data is empty!"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:148
+#: inc/classes/class-demo-importer-plus.php:147
 msgid ""
 "Syncing template library in the background. The process can take anywhere "
 "between 2 to 3 minutes. We will notify you once done."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:149
+#: inc/classes/class-demo-importer-plus.php:148
 msgid ""
 "Some of the files required during the import process are "
 "missing.<br/><br/>Please try again after some time."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:150
+#: inc/classes/class-demo-importer-plus.php:149
 msgid ""
 "<p>WordPress debug mode is currently enabled on your website. This has "
 "interrupted the import process..</p><p>Kindly disable debug mode and try "
@@ -457,8 +463,8 @@ msgid ""
 "mode.</p><p><code>define('WP_DEBUG', false);</code></p>"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:152
-#: inc/classes/class-demo-importer-plus.php:154
+#: inc/classes/class-demo-importer-plus.php:151
+#: inc/classes/class-demo-importer-plus.php:153
 #. translators: %s is a documentation link.
 msgid ""
 "<p>Your website is facing a temporary issue in connecting the template "
@@ -466,132 +472,132 @@ msgid ""
 "the issue and continue importing template.</p>"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:158
+#: inc/classes/class-demo-importer-plus.php:157
 #. translators: %s are white label strings.
 msgid ""
 "Warning! Import process is not complete. Don't close the window until "
 "import process complete. Do you still want to leave the window?"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:159
+#: inc/classes/class-demo-importer-plus.php:158
 msgid "Done! View Site"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:161
+#: inc/classes/class-demo-importer-plus.php:160
 #. translators: %s is a template name
 msgid "Import \"%s\" Template"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:164
+#: inc/classes/class-demo-importer-plus.php:163
 msgid "Installing Required Plugins.."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:166
+#: inc/classes/class-demo-importer-plus.php:165
 #. translators: %s are white label strings.
 msgid "Installing Theme.."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:179
+#: inc/classes/class-demo-importer-plus.php:178
 msgid "Dismiss this notice."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:183
+#: inc/classes/class-demo-importer-plus.php:182
 msgid "One Last Step.."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:184
+#: inc/classes/class-demo-importer-plus.php:183
 msgid "Your Selected Website is Being Imported."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:185
+#: inc/classes/class-demo-importer-plus.php:184
 msgid "Your Selected Template is Being Imported."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:199
+#: inc/classes/class-demo-importer-plus.php:198
 msgid "XMLReader Support Missing"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:201
+#: inc/classes/class-demo-importer-plus.php:200
 #. translators: %s doc link.
 msgid ""
 "You're close to importing the template. To complete the process, enable "
 "XMLReader support on your website.."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:201
-#: inc/classes/class-demo-importer-plus.php:206
-#: inc/classes/class-demo-importer-plus.php:211
+#: inc/classes/class-demo-importer-plus.php:200
+#: inc/classes/class-demo-importer-plus.php:205
+#: inc/classes/class-demo-importer-plus.php:210
 msgid ""
 "Read an article <a href=\"%s\" target=\"_blank\">here</a> to resolve the "
 "issue."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:204
+#: inc/classes/class-demo-importer-plus.php:203
 msgid "cURL Support Missing"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:206
+#: inc/classes/class-demo-importer-plus.php:205
 #. translators: %s doc link.
 msgid "To run a smooth import, kindly enable cURL support on your website."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:209
+#: inc/classes/class-demo-importer-plus.php:208
 msgid "Disable Debug Mode"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:211
+#: inc/classes/class-demo-importer-plus.php:210
 #. translators: %s doc link.
 msgid ""
 "WordPress debug mode is currently enabled on your website. With this, any "
 "errors from third-party plugins might affect the import process."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:211
+#: inc/classes/class-demo-importer-plus.php:210
 msgid ""
 "Kindly disable it to continue importing the Starter Template. To do so, you "
 "can add the following code into the wp-config.php file."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:214
+#: inc/classes/class-demo-importer-plus.php:213
 msgid "Update Plugin"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:216
+#: inc/classes/class-demo-importer-plus.php:215
 #. translators: %s update page link.
 msgid "Updates are available for plugins used in this starter template."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:216
+#: inc/classes/class-demo-importer-plus.php:215
 msgid ""
 "Kindly <a href=\"%s\" target=\"_blank\">update</a> them for a successful "
 "import. Skipping this step might break the template design/feature."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:219
+#: inc/classes/class-demo-importer-plus.php:218
 msgid "Required Plugins Missing"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:220
+#: inc/classes/class-demo-importer-plus.php:219
 msgid ""
 "This starter template requires premium plugins. As these are third party "
 "premium plugins, you'll need to purchase, install and activate them first."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:223
+#: inc/classes/class-demo-importer-plus.php:222
 msgid "Dynamic Page"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:224
+#: inc/classes/class-demo-importer-plus.php:223
 msgid ""
 "The page template you are about to import contains a dynamic widget/module. "
 "Please note this dynamic data will not be available with the imported page."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:224
+#: inc/classes/class-demo-importer-plus.php:223
 msgid "You will need to add it manually on the page."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:224
+#: inc/classes/class-demo-importer-plus.php:223
 msgid "This dynamic content will be available when you import the entire site."
 msgstr ""
 
@@ -599,7 +605,7 @@ msgstr ""
 msgid "Demo Importer Plus"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus.php:375
+#: inc/classes/class-demo-importer-plus.php:374
 msgid "Elementor"
 msgstr ""
 
@@ -629,7 +635,7 @@ msgstr ""
 msgid "Import data could not be read. Please try a different file."
 msgstr ""
 
-#: inc/importers/wxr-importer/class-demo-importer-plus-wxr-importer.php:423
+#: inc/importers/wxr-importer/class-demo-importer-plus-wxr-importer.php:463
 msgid "Import complete!"
 msgstr ""
 
@@ -657,13 +663,13 @@ msgstr ""
 msgid "https://kraftplugins.com/"
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:251
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:249
 #. translators: %1$s Memory Limit, %2$s Recommended memory limit.
 msgctxt "Recommended Memory Limit"
 msgid "Current memory limit %1$s. We recommend setting memory to at least %2$s."
 msgstr ""
 
-#: inc/classes/class-demo-importer-plus-sites-importer-log.php:316
+#: inc/classes/class-demo-importer-plus-sites-importer-log.php:314
 msgctxt "PHP Version"
 msgid "We recommend to use php 5.4 or higher"
 msgstr ""

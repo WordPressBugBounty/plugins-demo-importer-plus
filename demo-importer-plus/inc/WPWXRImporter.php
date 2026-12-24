@@ -864,7 +864,7 @@ if ( class_exists( 'WP_Importer' ) ) :
 		 */
 		protected function process_post( $data, $meta, $comments, $terms ) {
 
-			if ( in_array( $data['post_type'], array( 'booking', 'customer', 'enquiry', 'wte-coupon' ) ) ) {
+			if ( in_array( $data['post_type'], array( 'booking', 'customer', 'enquiry', 'wte-coupon' ), true ) ) {
 				return false;
 			}
 			/**
@@ -2499,14 +2499,14 @@ if ( class_exists( 'WP_Importer' ) ) :
 		public function is_valid_meta_key( $key ) {
 			// skip attachment metadata since we'll regenerate it from scratch
 			// skip _edit_lock as not relevant for import.
-			if ( in_array(
+			if ( in_array( // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- import_post_meta_key filter value may come from other plugins; loose match kept.
 				$key,
 				array(
 					'_wp_attached_file',
 					'_wp_attachment_metadata',
 					'_edit_lock',
 				)
-			) ) { // phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict
+			) ) {
 				return false;
 			}
 

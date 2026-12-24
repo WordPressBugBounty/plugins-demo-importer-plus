@@ -219,5 +219,4 @@ class Demo_Importer_Plus_Batch_Processing_Elementor extends Source_Local {
 
 		return new \WP_Error( 'svg_download_failed', 'Failed to download SVG icon' );
 	}
-
 }

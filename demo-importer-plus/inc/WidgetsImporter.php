@@ -17,8 +17,6 @@ class WidgetsImporter {
 	 * @return array
 	 */
 	public function cleanup(): array {
-//		update_option( 'sidebars_widgets', array() );
-
 		return array();
 	}
 
@@ -33,9 +31,9 @@ class WidgetsImporter {
 		$available_widgets = array();
 
 		foreach ( $widget_controls as $widget ) {
-			if ( ! empty( $widget[ 'id_base' ] ) && ! isset( $available_widgets[ $widget[ 'id_base' ] ] ) ) {
-				$available_widgets[ $widget[ 'id_base' ] ][ 'id_base' ] = $widget[ 'id_base' ];
-				$available_widgets[ $widget[ 'id_base' ] ][ 'name' ]    = $widget[ 'name' ];
+			if ( ! empty( $widget['id_base'] ) && ! isset( $available_widgets[ $widget['id_base'] ] ) ) {
+				$available_widgets[ $widget['id_base'] ]['id_base'] = $widget['id_base'];
+				$available_widgets[ $widget['id_base'] ]['name']    = $widget['name'];
 			}
 		}
 
@@ -66,7 +64,7 @@ class WidgetsImporter {
 
 		$widget_instances = array();
 		foreach ( $available_widgets as $widget_data ) {
-			$widget_instances[ $widget_data[ 'id_base' ] ] = get_option( 'widget_' . $widget_data[ 'id_base' ] );
+			$widget_instances[ $widget_data['id_base'] ] = get_option( 'widget_' . $widget_data['id_base'] );
 		}
 
 		$results = array();
@@ -87,14 +85,14 @@ class WidgetsImporter {
 				$sidebar_message      = esc_html__( 'Widget area does not exist in theme (using Inactive)', 'demo-importer-plus' );
 			}
 
-			$results[ $sidebar_id ][ 'name' ]         = ! empty( $wp_registered_sidebars[ $sidebar_id ][ 'name' ] ) ? $wp_registered_sidebars[ $sidebar_id ][ 'name' ] : $sidebar_id; // sidebar name if theme supports it; otherwise ID.
-			$results[ $sidebar_id ][ 'message_type' ] = $sidebar_message_type;
-			$results[ $sidebar_id ][ 'message' ]      = $sidebar_message;
-			$results[ $sidebar_id ][ 'widgets' ]      = array();
+			$results[ $sidebar_id ]['name']         = ! empty( $wp_registered_sidebars[ $sidebar_id ]['name'] ) ? $wp_registered_sidebars[ $sidebar_id ]['name'] : $sidebar_id; // sidebar name if theme supports it; otherwise ID.
+			$results[ $sidebar_id ]['message_type'] = $sidebar_message_type;
+			$results[ $sidebar_id ]['message']      = $sidebar_message;
+			$results[ $sidebar_id ]['widgets']      = array();
 
 			$terms_mappings = get_option( '_demo_importer_terms_mapping', array() );
 
-			$nav_menu_terms = isset( $terms_mappings[ 'nav_menu' ] ) ? (array) $terms_mappings[ 'nav_menu' ] : array();
+			$nav_menu_terms = isset( $terms_mappings['nav_menu'] ) ? (array) $terms_mappings['nav_menu'] : array();
 
 			foreach ( $widgets as $widget_instance_id => $widget ) {
 				$fail               = false;
@@ -143,20 +141,20 @@ class WidgetsImporter {
 
 					if ( '0' === strval( $new_instance_id_number ) ) {
 						$new_instance_id_number                             = 1;
-						$single_widget_instances[ $new_instance_id_number ] = $single_widget_instances[ 0 ];
-						unset( $single_widget_instances[ 0 ] );
+						$single_widget_instances[ $new_instance_id_number ] = $single_widget_instances[0];
+						unset( $single_widget_instances[0] );
 					}
 
-					if ( isset( $single_widget_instances[ '_multiwidget' ] ) ) {
-						$multiwidget = $single_widget_instances[ '_multiwidget' ];
-						unset( $single_widget_instances[ '_multiwidget' ] );
-						$single_widget_instances[ '_multiwidget' ] = $multiwidget;
+					if ( isset( $single_widget_instances['_multiwidget'] ) ) {
+						$multiwidget = $single_widget_instances['_multiwidget'];
+						unset( $single_widget_instances['_multiwidget'] );
+						$single_widget_instances['_multiwidget'] = $multiwidget;
 					}
 
 					if ( is_array( $single_widget_instances ) ) {
 						foreach ( $single_widget_instances as &$widget_instance ) {
-							if ( isset( $widget_instance[ 'nav_menu' ] ) && isset( $nav_menu_terms[ $widget_instance[ 'nav_menu' ] ] ) ) {
-								$widget_instance[ 'nav_menu' ] = $nav_menu_terms[ $widget_instance[ 'nav_menu' ] ];
+							if ( isset( $widget_instance['nav_menu'] ) && isset( $nav_menu_terms[ $widget_instance['nav_menu'] ] ) ) {
+								$widget_instance['nav_menu'] = $nav_menu_terms[ $widget_instance['nav_menu'] ];
 							}
 						}
 					}
@@ -194,10 +192,10 @@ class WidgetsImporter {
 					}
 				}
 
-				$results[ $sidebar_id ][ 'widgets' ][ $widget_instance_id ][ 'name' ]         = $available_widgets[ $id_base ][ 'name' ] ?? $id_base; // widget name or ID if name not available (not supported by site).
-				$results[ $sidebar_id ][ 'widgets' ][ $widget_instance_id ][ 'title' ]        = ! empty( $widget[ 'title' ] ) ? $widget[ 'title' ] : esc_html__( 'No Title', 'demo-importer-plus' ); // show "No Title" if widget instance is untitled.
-				$results[ $sidebar_id ][ 'widgets' ][ $widget_instance_id ][ 'message_type' ] = $widget_message_type;
-				$results[ $sidebar_id ][ 'widgets' ][ $widget_instance_id ][ 'message' ]      = $widget_message;
+				$results[ $sidebar_id ]['widgets'][ $widget_instance_id ]['name']         = $available_widgets[ $id_base ]['name'] ?? $id_base; // widget name or ID if name not available (not supported by site).
+				$results[ $sidebar_id ]['widgets'][ $widget_instance_id ]['title']        = ! empty( $widget['title'] ) ? $widget['title'] : esc_html__( 'No Title', 'demo-importer-plus' ); // show "No Title" if widget instance is untitled.
+				$results[ $sidebar_id ]['widgets'][ $widget_instance_id ]['message_type'] = $widget_message_type;
+				$results[ $sidebar_id ]['widgets'][ $widget_instance_id ]['message']      = $widget_message;
 
 			}
 		}

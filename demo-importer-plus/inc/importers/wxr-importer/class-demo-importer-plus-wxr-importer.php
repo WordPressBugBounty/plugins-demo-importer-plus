@@ -60,6 +60,8 @@ class Demo_Importer_Plus_WXR_Importer {
 
 		add_filter( 'upload_mimes', array( $this, 'custom_upload_mimes' ) );
 		add_filter( 'wp_handle_upload_prefilter', array( $this, 'sanitize_svg_files' ) );
+		add_filter( 'wp_handle_sideload_prefilter', array( $this, 'sanitize_svg_files' ) );
+		add_action( 'add_attachment', array( $this, 'sanitize_svg_attachment' ) );
 		add_action( 'wp_ajax_demo-importer-plus-wxr-import', array( $this, 'sse_import' ) );
 		add_filter( 'wxr_importer.pre_process.user', '__return_null' );
 		add_filter( 'wp_import_post_data_processed', array( $this, 'pre_post_data' ), 10, 2 );
@@ -78,20 +80,54 @@ class Demo_Importer_Plus_WXR_Importer {
 	 *
 	 * @return array
 	 * @since 2.0.2
+	 * @since 2.0.14 Detects SVGs by file extension too, since the client-sent MIME type can be anything.
 	 */
 	public function sanitize_svg_files( array $file ): array {
-		if ( $file['type'] == 'image/svg+xml' ) {
+		$ext = strtolower( pathinfo( $file['name'] ?? '', PATHINFO_EXTENSION ) );
+		if ( in_array( $ext, array( 'svg', 'svgz' ), true ) || 'image/svg+xml' === ( $file['type'] ?? '' ) ) {
 			$sanitizer    = new Sanitizer();
-			$sanitizedSvg = $sanitizer->sanitize( file_get_contents( $file['tmp_name'] ) );
+			$sanitizedSvg = $sanitizer->sanitize( file_get_contents( $file['tmp_name'] ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reads/writes the uploaded temp file in place to sanitize the SVG; local path owned by the upload, not a URL.
 
 			if ( $sanitizedSvg ) {
-				file_put_contents( $file['tmp_name'], $sanitizedSvg );
+				file_put_contents( $file['tmp_name'], $sanitizedSvg ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- reads/writes the uploaded temp file in place to sanitize the SVG; local path owned by the upload, not a URL.
 			} else {
 				return array( 'error' => 'Invalid SVG file.' );
 			}
 		}
 
 		return $file;
+	}
+
+	/**
+	 * Sanitize an SVG attachment after it is saved, for upload routes that run no prefilter (XML-RPC, wp_upload_bits()).
+	 *
+	 * @param int $attachment_id Attachment ID.
+	 *
+	 * @return void
+	 * @since 2.0.14
+	 */
+	public function sanitize_svg_attachment( $attachment_id ): void {
+		if ( ! self::sanitize_svg_path( (string) get_attached_file( $attachment_id ) ) ) {
+			wp_delete_attachment( $attachment_id, true );
+		}
+	}
+
+	/**
+	 * Sanitize an SVG file in place. Other files and empty placeholders are left alone.
+	 *
+	 * @param string $path Absolute file path.
+	 *
+	 * @return bool False when the file is an SVG that could not be sanitized.
+	 * @since 2.0.14
+	 */
+	public static function sanitize_svg_path( string $path ): bool {
+		if ( ! in_array( strtolower( pathinfo( $path, PATHINFO_EXTENSION ) ), array( 'svg', 'svgz' ), true ) || ! is_file( $path ) || ! filesize( $path ) ) {
+			return true;
+		}
+
+		$sanitized = ( new Sanitizer() )->sanitize( (string) file_get_contents( $path ) ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reads/writes the uploaded temp file in place to sanitize the SVG; local path owned by the upload, not a URL.
+
+		return $sanitized && false !== file_put_contents( $path, $sanitized ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents -- reads/writes the uploaded temp file in place to sanitize the SVG; local path owned by the upload, not a URL.
 	}
 
 	/**
@@ -146,7 +182,7 @@ class Demo_Importer_Plus_WXR_Importer {
 	 *
 	 * @return array           Post data.
 	 */
-	public function pre_post_data( $postdata, $data ) {
+	public function pre_post_data( $postdata, $data ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- wp_import_post_data_processed passes 2 arguments.
 
 		$postdata['guid'] = '';
 
@@ -169,7 +205,7 @@ class Demo_Importer_Plus_WXR_Importer {
 	 * @param array $comments Comments on the post.
 	 * @param array $terms Terms on the post.
 	 */
-	public function pre_process_post( $data, $meta, $comments, $terms ) {
+	public function pre_process_post( $data, $meta, $comments, $terms ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- wxr_importer.pre_process.post passes 4 arguments.
 
 		if ( isset( $data['post_content'] ) ) {
 
@@ -201,7 +237,7 @@ class Demo_Importer_Plus_WXR_Importer {
 	 * @param array  $mimes Key is the file extension with value as the mime type.
 	 * @param string $real_mime Real MIME type of the uploaded file.
 	 */
-	public function real_mime_types_5_1_0( $defaults, $file, $filename, $mimes, $real_mime ) {
+	public function real_mime_types_5_1_0( $defaults, $file, $filename, $mimes, $real_mime ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- wp_check_filetype_and_ext passes 5 arguments.
 		return $this->real_mimes( $defaults, $filename );
 	}
 
@@ -213,7 +249,7 @@ class Demo_Importer_Plus_WXR_Importer {
 	 * @param string $filename The name of the file.
 	 * @param array  $mimes Key is the file extension with value as the mime type.
 	 */
-	public function real_mime_types( $defaults, $file, $filename, $mimes ) {
+	public function real_mime_types( $defaults, $file, $filename, $mimes ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- wp_check_filetype_and_ext passes 4 arguments on WP < 5.1.
 		return $this->real_mimes( $defaults, $filename );
 	}
 
@@ -259,7 +295,7 @@ class Demo_Importer_Plus_WXR_Importer {
 	 * @param array $comments Comments on the post.
 	 * @param array $terms Terms on the post.
 	 */
-	public function fix_image_duplicate_issue( $data, $meta, $comments, $terms ) {
+	public function fix_image_duplicate_issue( $data, $meta, $comments, $terms ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- wxr_importer.pre_process.post passes 4 arguments.
 
 		$remote_url   = ! empty( $data['attachment_url'] ) ? $data['attachment_url'] : $data['guid'];
 		$data['guid'] = $remote_url;
@@ -300,10 +336,10 @@ class Demo_Importer_Plus_WXR_Importer {
 			}
 
 			header( 'Content-Type: text/event-stream, charset=UTF-8' );
-			$previous = error_reporting( error_reporting() ^ E_WARNING );
-			ini_set( 'output_buffering', 'off' );
-			ini_set( 'zlib.output_compression', false );
-			error_reporting( $previous );
+			$previous = error_reporting( error_reporting() ^ E_WARNING ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- warnings muted only while disabling output buffering so the SSE stream starts clean; restored on the next line.
+			ini_set( 'output_buffering', 'off' ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- an SSE stream must be unbuffered and uncompressed to reach the browser event by event.
+			ini_set( 'zlib.output_compression', false ); // phpcs:ignore WordPress.PHP.IniSet.Risky -- an SSE stream must be unbuffered and uncompressed to reach the browser event by event.
+			error_reporting( $previous ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting,WordPress.PHP.DiscouragedPHPFunctions.runtime_configuration_error_reporting -- restores the error level saved before the SSE ini_set() calls.
 
 			if ( $GLOBALS['is_nginx'] ) {
 				header( 'X-Accel-Buffering: no' );
@@ -381,13 +417,17 @@ class Demo_Importer_Plus_WXR_Importer {
 	 * Add .xml files as supported format in the uploader.
 	 *
 	 * @param array $mimes Already supported mime types.
+	 * @since 2.0.14 Allows .xml and .json for administrators only; the import passes its own mime list.
 	 */
 	public function custom_upload_mimes( $mimes ) {
 
 		$mimes['svg']  = 'image/svg+xml';
 		$mimes['svgz'] = 'image/svg+xml';
-		$mimes['xml']  = 'text/xml';
-		$mimes['json'] = 'application/json';
+
+		if ( current_user_can( 'manage_options' ) ) {
+			$mimes['xml']  = 'text/xml';
+			$mimes['json'] = 'application/json';
+		}
 
 		return $mimes;
 	}

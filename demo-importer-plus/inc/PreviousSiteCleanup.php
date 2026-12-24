@@ -51,7 +51,6 @@ class PreviousSiteCleanup extends EventStream {
 		}
 
 		return $data;
-
 	}
 
 	/**
@@ -120,7 +119,6 @@ class PreviousSiteCleanup extends EventStream {
 		$widgets_importer = new WidgetsImporter();
 
 		return $widgets_importer->cleanup();
-
 	}
 
 	/**
@@ -134,7 +132,7 @@ class PreviousSiteCleanup extends EventStream {
 				'delta'  => 1,
 			)
 		);
-		$this->emit_log_message( sprintf( __( "Deleted Term: %s", 'demo-importer-plus' ), $data[ 'title' ] ) );
+		$this->emit_log_message( sprintf( __( 'Deleted Term: %s', 'demo-importer-plus' ), $data['title'] ) );
 	}
 
 	/**
@@ -144,11 +142,11 @@ class PreviousSiteCleanup extends EventStream {
 		$this->emit_sse_message(
 			array(
 				'action' => 'updateDelta',
-				'type'   => ( 'attachment' === $data[ 'post_type' ] ) ? 'media' : 'posts',
+				'type'   => ( 'attachment' === $data['post_type'] ) ? 'media' : 'posts',
 				'delta'  => 1,
 			)
 		);
-		$this->emit_log_message( sprintf( __( "Deleted: %s [{$data['post_type']}]", 'demo-importer-plus' ), $data[ 'title' ] ) );
+		$this->emit_log_message( sprintf( __( "Deleted: %s [{$data['post_type']}]", 'demo-importer-plus' ), $data['title'] ) );
 	}
 
 	/**
@@ -157,31 +155,25 @@ class PreviousSiteCleanup extends EventStream {
 	protected function delete_posts() {
 		global $wpdb;
 
-		$total_posts = $wpdb->get_var( "SELECT COUNT(post_id)  FROM {$wpdb->postmeta} WHERE meta_key='_demo_importer_plus_sites_imported_post'" );
+		$results = $wpdb->get_results(
+			"SELECT p.ID, p.post_type
+			FROM {$wpdb->postmeta} pm
+			INNER JOIN {$wpdb->posts} p ON pm.post_id = p.ID
+			WHERE pm.meta_key = '_demo_importer_plus_sites_imported_post'"
+		);
 
-		$batch_size = 100;
-
-		for ( $offset = 0; $offset < $total_posts; $offset += $batch_size ) {
-
-			$results = $wpdb->get_results( $wpdb->prepare( "
-				SELECT p.ID, p.post_type
-				FROM {$wpdb->postmeta} pm
-				INNER JOIN {$wpdb->posts} p ON pm.post_id = p.ID
-				WHERE pm.meta_key = '_demo_importer_plus_sites_imported_post'
-				LIMIT %d OFFSET %d
-    		", $batch_size, $offset )
-			);
-
-			if ( ! empty( $results ) ) {
-				foreach ( $results as $result ) {
-					do_action( 'demo_importer_plus_sites_before_delete_imported_posts', $result->ID, $result->post_type );
-					if ( $post = wp_delete_post( $result->ID, true ) ) {
-						$this->post_deleted( [ 'post_type' => $post->post_type, 'title' => $post->post_title ] );
-					}
-				}
+		foreach ( $results as $result ) {
+			do_action( 'demo_importer_plus_sites_before_delete_imported_posts', $result->ID, $result->post_type );
+			$post = wp_delete_post( $result->ID, true );
+			if ( $post ) {
+				$this->post_deleted(
+					array(
+						'post_type' => $post->post_type,
+						'title'     => $post->post_title,
+					)
+				);
 			}
 		}
-
 	}
 
 	public function delete_terms() {
@@ -203,19 +195,17 @@ class PreviousSiteCleanup extends EventStream {
 					if ( $term instanceof \WP_Term ) {
 						do_action( 'demo_importer_plus_before_delete_imported_terms', $term->term_id, $term );
 						wp_delete_term( $term->term_id, $term->taxonomy );
-						$this->term_deleted( [ 'title' => "$term->name [$term->term_id]" ] );
+						$this->term_deleted( array( 'title' => "$term->name [$term->term_id]" ) );
 					}
 				}
 			}
 		}
-
 	}
 
 	/**
 	 * This will delete all the cached options data from previous site import.
 	 */
 	public function cleanup() {
-
 	}
 
 	/**
@@ -224,10 +214,6 @@ class PreviousSiteCleanup extends EventStream {
 	 * return WP_Error|array
 	 */
 	public function delete_content() {
-
-//		if ( ! current_user_can( 'delete_posts' ) ) {
-//			return new WP_Error( 'not_authorized', __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
-//		}
 
 		global $wpdb;
 		$this->setup();

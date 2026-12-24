@@ -57,7 +57,6 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 			add_action( 'after_setup_theme', array( $this, 'init_admin_settings' ), 99 );
 			add_action( 'admin_enqueue_scripts', array( $this, 'admin_enqueue' ), 99 );
 
-
 			add_action( 'wp_ajax_demo_importer_plus', array( \KraftPlugins\DemoImporterPlus\Ajax::class, 'handle_request' ) );
 		}
 
@@ -101,7 +100,7 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 
 			wp_style_add_data( 'demo-importer-plus-admin', 'rtl', 'replace' );
 
-			wp_enqueue_script( 'infinite-scroll', 'https://unpkg.com/infinite-scroll@4/dist/infinite-scroll.pkgd.js', [], '4.1.0', true );
+			wp_enqueue_script( 'infinite-scroll', 'https://unpkg.com/infinite-scroll@4/dist/infinite-scroll.pkgd.js', array(), '4.1.0', true );
 
 			wp_register_script( 'demo-importer-plus-admin-page', DEMO_IMPORTER_PLUS_URI . 'assets/admin/js/demo-importer-plus-admin.js', array( 'jquery', 'wp-util', 'updates', 'jquery-ui-autocomplete', 'demo-importer-plus-api', 'infinite-scroll' ), DEMO_IMPORTER_PLUS_VER, true );
 
@@ -113,9 +112,9 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 
 			$admin_app = include_once DEMO_IMPORTER_PLUS_DIR . 'dist/admin.bundle.asset.php';
 
-			$asset_version = $admin_app[ 'version' ] ?? DEMO_IMPORTER_PLUS_VER;
-			wp_register_script( 'demo-importer-plus-admin-app', DEMO_IMPORTER_PLUS_URI . 'dist/admin.bundle.js', $admin_app[ 'dependencies' ] ?? array(), $asset_version, true );
-			wp_register_style( 'demo-importer-plus-admin-app', DEMO_IMPORTER_PLUS_URI . "dist/admin.bundle.css", array( 'wp-components' ), $asset_version );
+			$asset_version = $admin_app['version'] ?? DEMO_IMPORTER_PLUS_VER;
+			wp_register_script( 'demo-importer-plus-admin-app', DEMO_IMPORTER_PLUS_URI . 'dist/admin.bundle.js', $admin_app['dependencies'] ?? array(), $asset_version, true );
+			wp_register_style( 'demo-importer-plus-admin-app', DEMO_IMPORTER_PLUS_URI . 'dist/admin.bundle.css', array( 'wp-components' ), $asset_version );
 			$current_screen = get_current_screen();
 			if ( 'appearance_page_demo-importer-plus' === $current_screen->id ) {
 				wp_enqueue_script( 'wp-api-request' );
@@ -166,9 +165,9 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 						'themeInstall' => __( 'Installing Theme..', 'demo-importer-plus' ),
 					),
 					'default_page_builder'               => $default_page_builder,
-					'default_page_builder_sites'         => [],
+					'default_page_builder_sites'         => array(),
 					'demoAPIURL'                         => DEMO_IMPORTER_PLUS_MAIN_DEMO_URI,
-					'allowedDemos'					   	 => DEMO_IMPORTER_PLUS_MAIN_DEMO_ID,
+					'allowedDemos'                       => DEMO_IMPORTER_PLUS_MAIN_DEMO_ID,
 					'categories'                         => array(),
 					'page-builders'                      => array(),
 
@@ -309,7 +308,7 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 				$id = media_handle_sideload( $file_array, 0 );
 
 				if ( is_wp_error( $id ) ) {
-					unlink( $file_array['tmp_name'] );
+					wp_delete_file( $file_array['tmp_name'] );
 
 					return $id;
 				}
@@ -385,7 +384,7 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 		 *
 		 * @return array page builders.
 		 */
-		public function get_page_builder_image ( $slug ) {
+		public function get_page_builder_image( $slug ) {
 
 			$image = '';
 
@@ -403,9 +402,9 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 		 * Get single setting value
 		 *
 		 * @param string $key Setting key.
-		 * @param mixed $defaults Setting value.
+		 * @param mixed  $defaults Setting value.
 		 */
-		public function get_setting ( $key = '', $defaults = '' ) {
+		public function get_setting( $key = '', $defaults = '' ) {
 
 			$settings = $this->get_settings();
 
@@ -425,7 +424,7 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 		 *
 		 * @return array Stored settings.
 		 */
-		public function get_settings () {
+		public function get_settings() {
 
 			$defaults = array(
 				'page_builder' => 'elementor',
@@ -441,13 +440,13 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 		 *
 		 * @param string $default_page_builder default page builder slug.
 		 */
-		public function get_sites_by_page_builder ( $default_page_builder = 'elementor' ) {
-			$sites_and_pages = $this->get_all_sites();
+		public function get_sites_by_page_builder( $default_page_builder = 'elementor' ) {
+			$sites_and_pages            = $this->get_all_sites();
 			$current_page_builder_sites = array_filter(
 				$sites_and_pages,
 				function ( $site ) use ( $default_page_builder ) {
-					if ( isset( $site[ 'site_page_builder' ] ) ) {
-						return $site[ 'site_page_builder' ] === $default_page_builder;
+					if ( isset( $site['site_page_builder'] ) ) {
+						return $site['site_page_builder'] === $default_page_builder;
 					}
 				}
 			);
@@ -490,7 +489,7 @@ if ( ! class_exists( 'Demo_Importer_Plus' ) ) {
 							$all_sites_pages[ $site['id'] ] = $site;
 						} else {
 							foreach ( $allowed_sites as $key => $value ) {
-								if ( $value == $site['id'] ) {
+								if ( $value == $site['id'] ) { // phpcs:ignore Universal.Operators.StrictComparisons.LooseEqual -- DEMO_IMPORTER_PLUS_MAIN_DEMO_ID comes from the theme and may hold ints or numeric strings; API ids may be either.
 									$site['order']                  = $key;
 									$all_sites_pages[ $site['id'] ] = $site;
 								}

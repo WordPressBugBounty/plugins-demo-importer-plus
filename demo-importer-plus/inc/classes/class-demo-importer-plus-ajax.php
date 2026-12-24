@@ -18,7 +18,7 @@ class Demo_Importer_Plus_AJAX {
 	/**
 	 * Class Consructor
 	 */
-	public function __construct () {
+	public function __construct() {
 		add_action( 'wp_ajax_demo_importer_plus_change_page_builder', array( $this, 'save_page_builder_on_ajax' ) );
 		add_action( 'wp_ajax_demo-importer-plus-activate-theme', array( $this, 'activate_theme' ) );
 		add_action( 'wp_ajax_demo-import-site-api-request', array( $this, 'api_request' ) );
@@ -37,24 +37,24 @@ class Demo_Importer_Plus_AJAX {
 	 * @return void
 	 * @since 2.0.13 Added nonce verification.
 	 */
-	public function save_page_builder_on_ajax () {
+	public function save_page_builder_on_ajax() {
 		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-		if ( !current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error();
 		}
 
 		$stored_data = $this->get_settings();
 
 		$new_data = array(
-			'page_builder' => ( isset( $_POST[ 'page_builder' ] ) ) ? sanitize_key( $_POST[ 'page_builder' ] ) : '',
+			'page_builder' => ( isset( $_POST['page_builder'] ) ) ? sanitize_key( $_POST['page_builder'] ) : '',
 		);
 
 		$data = wp_parse_args( $new_data, $stored_data );
 
 		update_option( 'demo_importer_plus_settings', $data, 'no' );
 
-		$sites = $this->get_sites_by_page_builder( $new_data[ 'page_builder' ] );
+		$sites = $this->get_sites_by_page_builder( $new_data['page_builder'] );
 
 		wp_send_json_success( $sites );
 	}
@@ -63,19 +63,26 @@ class Demo_Importer_Plus_AJAX {
 	 * Elementor Batch Process via AJAX
 	 *
 	 * @since 2.0.13 Requires customize capability.
+	 * @since 2.0.14 Fetches with wp_safe_remote_get() and imports into the posted page, which the user must be able to edit.
 	 */
-	public function elementor_batch_process () {
+	public function elementor_batch_process() {
 		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-		if ( !current_user_can( 'customize' ) ) {
+		if ( ! current_user_can( 'customize' ) ) {
 			wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
 		}
 
-		if ( !isset( $_POST[ 'url' ] ) ) {
+		if ( ! isset( $_POST['url'] ) ) {
 			wp_send_json_error( __( 'Invalid API URL', 'demo-importer-plus' ) );
 		}
 
-		$response = wp_remote_get( esc_url_raw( $_POST[ 'url' ] ) );
+		$post_id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
+
+		if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
+			wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
+		}
+
+		$response = wp_safe_remote_get( esc_url_raw( $_POST['url'] ) );
 
 		if ( is_wp_error( $response ) ) {
 			wp_send_json_error( wp_remote_retrieve_body( $response ) );
@@ -84,22 +91,25 @@ class Demo_Importer_Plus_AJAX {
 		$body = wp_remote_retrieve_body( $response );
 		$data = json_decode( $body, true );
 
-		if ( !isset( $data[ 'post-meta' ][ '_elementor_data' ] ) ) {
+		if ( ! isset( $data['post-meta']['_elementor_data'] ) ) {
 			wp_send_json_error( __( 'Invalid Post Meta', 'demo-importer-plus' ) );
 		}
 
-		$meta = json_decode( $data[ 'post-meta' ][ '_elementor_data' ], true );
-		$post_id = $data[ 'id' ];
+		$meta = json_decode( $data['post-meta']['_elementor_data'], true );
 
-		if ( empty( $post_id ) || empty( $meta ) ) {
+		if ( is_array( $meta ) && ! current_user_can( 'unfiltered_html' ) ) {
+			$meta = \Elementor\Utils::kses_post_deep( $meta );
+		}
+
+		if ( empty( $meta ) ) {
 			wp_send_json_error( __( 'Invalid Post ID or Elementor Meta', 'demo-importer-plus' ) );
 		}
 
-		if ( isset( $data[ 'site-option' ] ) && isset( $data[ 'site-option' ][ 'elementor_load_fa4_shim' ] ) ) {
-			update_option( 'elementor_load_fa4_shim', $data[ 'site-option' ][ 'elementor_load_fa4_shim' ] );
+		if ( isset( $data['site-option'] ) && isset( $data['site-option']['elementor_load_fa4_shim'] ) ) {
+			update_option( 'elementor_load_fa4_shim', $data['site-option']['elementor_load_fa4_shim'] );
 		}
 
-		$import = new \Elementor\TemplateLibrary\Demo_Importer_Plus_Elementor_Pages();
+		$import      = new \Elementor\TemplateLibrary\Demo_Importer_Plus_Elementor_Pages();
 		$import_data = $import->import( $post_id, $meta );
 
 		wp_send_json_success( $import_data );
@@ -110,7 +120,7 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @return array Stored settings.
 	 */
-	public function get_settings () {
+	public function get_settings() {
 		$defaults = array(
 			'page_builder' => '',
 		);
@@ -125,12 +135,12 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @param string $default_page_builder Default page builder slug.
 	 */
-	public function get_sites_by_page_builder ( $default_page_builder = '' ) {
-		$sites_and_pages = Demo_Importer_Plus::get_instance()->get_all_sites();
+	public function get_sites_by_page_builder( $default_page_builder = '' ) {
+		$sites_and_pages            = Demo_Importer_Plus::get_instance()->get_all_sites();
 		$current_page_builder_sites = array_filter(
 			$sites_and_pages,
 			function ( $site ) {
-				return $site[ 'site_page_builder' ] === $default_page_builder;
+				return $site['site_page_builder'] === $default_page_builder;
 			}
 		);
 
@@ -140,15 +150,20 @@ class Demo_Importer_Plus_AJAX {
 	/**
 	 * Activate theme
 	 */
-	public function activate_theme () {
+	public function activate_theme() {
 		// Verify Nonce.
 		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-		if ( !current_user_can( 'customize' ) ) {
+		if ( ! current_user_can( 'switch_themes' ) ) {
 			wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
 		}
 
-		$theme_name = ( isset( $_POST[ 'theme_name' ] ) ) ? sanitize_text_field( $_POST[ 'theme_name' ] ) : '';
+		$theme_name = ( isset( $_POST['theme_name'] ) ) ? sanitize_text_field( $_POST['theme_name'] ) : '';
+		$theme      = wp_get_theme( $theme_name );
+
+		if ( ! $theme->exists() || ! $theme->is_allowed() ) {
+			wp_send_json_error( __( 'This theme is not available on this site.', 'demo-importer-plus' ) );
+		}
 
 		switch_theme( $theme_name );
 
@@ -165,36 +180,36 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @since 2.0.13 Added nonce and capability checks.
 	 */
-	public function api_request () {
+	public function api_request() {
 		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-		if ( !current_user_can( 'manage_options' ) ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
 		}
 
-		$url = isset( $_POST[ 'url' ] ) ? esc_url_raw( $_POST[ 'url' ] ) : '';
+		$url = isset( $_POST['url'] ) ? esc_url_raw( $_POST['url'] ) : '';
 
 		if ( empty( $url ) ) {
 			wp_send_json_error( __( 'Provided API URL is empty! Please try again!', 'demo-importer-plus' ) );
 		}
 
-		$api_args = apply_filters(
+		$api_args    = apply_filters(
 			'demo_importer_plus_api_args',
 			array(
 				'timeout' => 30,
 			)
 		);
 		$request_url = $this->api_url . $url;
-		$request = wp_remote_get( $request_url, $api_args );
+		$request     = wp_remote_get( $request_url, $api_args );
 
 		if ( is_wp_error( $request ) ) {
 			wp_send_json_error( 'API Request is failed due to ' . $request->get_error_message() );
 		}
 
-		if ( 200 !== (int)wp_remote_retrieve_response_code( $request ) ) {
+		if ( 200 !== (int) wp_remote_retrieve_response_code( $request ) ) {
 			$demo_data = json_decode( wp_remote_retrieve_body( $request ), true );
-			if ( is_array( $demo_data ) && isset( $demo_data[ 'code' ] ) ) {
-				wp_send_json_error( $demo_data[ 'message' ] );
+			if ( is_array( $demo_data ) && isset( $demo_data['code'] ) ) {
+				wp_send_json_error( $demo_data['message'] );
 			} else {
 				wp_send_json_error( wp_remote_retrieve_body( $request ) );
 			}
@@ -203,11 +218,10 @@ class Demo_Importer_Plus_AJAX {
 		$demo_data = json_decode( wp_remote_retrieve_body( $request ), true );
 		update_option( 'demo_importer_plus_import_data', $demo_data );
 
-		$demo_id = isset( $_POST[ 'demo_id' ] ) ? (int)$_POST[ 'demo_id' ] : '';
+		$demo_id = isset( $_POST['demo_id'] ) ? (int) $_POST['demo_id'] : '';
 		set_transient( "demo_importer_plus_import_data_{$demo_id}", $demo_data, HOUR_IN_SECONDS );
 
 		wp_send_json_success( $demo_data );
-
 	}
 
 	/**
@@ -219,16 +233,19 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @return mixed
 	 */
-	public function required_plugin ( ...$args ) {
+	public function required_plugin( ...$args ) {
 
 		// Verify Nonce.
-		if ( !defined( 'WP_CLI' ) ) {
+		if ( ! defined( 'WP_CLI' ) ) {
 			check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
+			}
 		}
 
 		$handler = new PluginManagement();
 		$handler->handle( ...$args );
-
 	}
 
 	/**
@@ -238,12 +255,12 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @return mixed Return false if not installed or not supported by us else return 'Pro' version details.
 	 */
-	public function pro_plugin_exist ( $lite_version = '' ) {
+	public function pro_plugin_exist( $lite_version = '' ) {
 
 		$plugins = apply_filters(
 			'demo_importer_plus_pro_plugin_exist',
 			array(
-				'beaver-builder-lite-version/fl-builder.php'                    => array(
+				'beaver-builder-lite-version/fl-builder.php' => array(
 					'slug' => 'bb-plugin',
 					'init' => 'bb-plugin/fl-builder.php',
 					'name' => 'Beaver Builder Plugin',
@@ -253,7 +270,7 @@ class Demo_Importer_Plus_AJAX {
 					'init' => 'bb-ultimate-addon/bb-ultimate-addon.php',
 					'name' => 'Ultimate Addon for Beaver Builder',
 				),
-				'wpforms-lite/wpforms.php'                                      => array(
+				'wpforms-lite/wpforms.php' => array(
 					'slug' => 'wpforms',
 					'init' => 'wpforms/wpforms.php',
 					'name' => 'WPForms',
@@ -264,7 +281,7 @@ class Demo_Importer_Plus_AJAX {
 
 		if ( isset( $plugins[ $lite_version ] ) ) {
 
-			if ( file_exists( WP_PLUGIN_DIR . '/' . $plugins[ $lite_version ][ 'init' ] ) ) {
+			if ( file_exists( WP_PLUGIN_DIR . '/' . $plugins[ $lite_version ]['init'] ) ) {
 				return $plugins[ $lite_version ];
 			}
 		}
@@ -276,14 +293,14 @@ class Demo_Importer_Plus_AJAX {
 	 * Required Plugin Activate
 	 *
 	 * @param string $init Plugin init file.
-	 * @param array $options Site options.
-	 * @param array $enabled_extensions Enabled extensions.
+	 * @param array  $options Site options.
+	 * @param array  $enabled_extensions Enabled extensions.
 	 */
-	public function required_plugin_activate ( $init = '', $options = array(), $enabled_extensions = array() ) {
-		if ( !defined( 'WP_CLI' ) ) {
+	public function required_plugin_activate( $init = '', $options = array(), $enabled_extensions = array() ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- public AJAX/WP-CLI entry point; signature kept for existing callers.
+		if ( ! defined( 'WP_CLI' ) ) {
 			check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-			if ( !current_user_can( 'install_plugins' ) || !isset( $_POST[ 'init' ] ) || !$_POST[ 'init' ] ) {
+			if ( ! current_user_can( 'install_plugins' ) || ! isset( $_POST['init'] ) || ! $_POST['init'] ) {
 				wp_send_json_error(
 					array(
 						'success' => false,
@@ -293,7 +310,7 @@ class Demo_Importer_Plus_AJAX {
 			}
 		}
 
-		$plugin_init = ( isset( $_POST[ 'init' ] ) ) ? sanitize_text_field( $_POST[ 'init' ] ) : $init;
+		$plugin_init = ( isset( $_POST['init'] ) ) ? sanitize_text_field( $_POST['init'] ) : $init;
 
 		wp_clean_plugins_cache();
 
@@ -329,32 +346,32 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @since 2.0.13 Only allowlisted options are updated.
 	 */
-	public function create_page () {
+	public function create_page() {
 		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-		if ( !current_user_can( 'customize' ) ) {
+		if ( ! current_user_can( 'customize' ) ) {
 			wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
 		}
 
 		$default_page_builder = Demo_Importer_Plus::get_instance()->get_setting( 'page_builder' );
 
-		$content = isset( $_POST[ 'data' ][ 'original_content' ] ) ? demo_importer_plus_clean_vars( $_POST[ 'data' ][ 'original_content' ] ) : ( isset( $_POST[ 'data' ][ 'content' ][ 'rendered' ] ) ? demo_importer_plus_clean_vars( $_POST[ 'data' ][ 'content' ][ 'rendered' ] ) : '' );
+		$content = isset( $_POST['data']['original_content'] ) ? demo_importer_plus_clean_vars( $_POST['data']['original_content'] ) : ( isset( $_POST['data']['content']['rendered'] ) ? demo_importer_plus_clean_vars( $_POST['data']['content']['rendered'] ) : '' );
 
 		if ( 'elementor' === $default_page_builder ) {
-			if ( isset( $_POST[ 'data' ][ 'options-data' ] ) && isset( $_POST[ 'data' ][ 'options-data' ][ 'elementor_load_fa4_shim' ] ) ) {
-				update_option( 'elementor_load_fa4_shim', wp_kses_post( $_POST[ 'data' ][ 'options-data' ][ 'elementor_load_fa4_shim' ] ) );
+			if ( isset( $_POST['data']['options-data'] ) && isset( $_POST['data']['options-data']['elementor_load_fa4_shim'] ) ) {
+				update_option( 'elementor_load_fa4_shim', wp_kses_post( $_POST['data']['options-data']['elementor_load_fa4_shim'] ) );
 			}
 		}
 
-		$data = isset( $_POST[ 'data' ] ) ? demo_importer_plus_clean_vars( $_POST[ 'data' ] ) : array();
+		$data = isset( $_POST['data'] ) ? demo_importer_plus_clean_vars( $_POST['data'] ) : array();
 
 		if ( empty( $data ) ) {
 			wp_send_json_error( 'Empty page data.' );
 		}
 
-		$page_id = isset( $_POST[ 'data' ][ 'id' ] ) ? absint( $_POST[ 'data' ][ 'id' ] ) : '';
-		$title = isset( $_POST[ 'data' ][ 'title' ][ 'rendered' ] ) ? sanitize_text_field( $_POST[ 'data' ][ 'title' ][ 'rendered' ] ) : '';
-		$excerpt = isset( $_POST[ 'data' ][ 'excerpt' ][ 'rendered' ] ) ? wp_kses_post( $_POST[ 'data' ][ 'excerpt' ][ 'rendered' ] ) : '';
+		$page_id = isset( $_POST['data']['id'] ) ? absint( $_POST['data']['id'] ) : '';
+		$title   = isset( $_POST['data']['title']['rendered'] ) ? sanitize_text_field( $_POST['data']['title']['rendered'] ) : '';
+		$excerpt = isset( $_POST['data']['excerpt']['rendered'] ) ? wp_kses_post( $_POST['data']['excerpt']['rendered'] ) : '';
 
 		$post_args = array(
 			'post_type'    => 'page',
@@ -367,20 +384,19 @@ class Demo_Importer_Plus_AJAX {
 		$new_page_id = wp_insert_post( $post_args );
 		update_post_meta( $new_page_id, '_demo_importer_enable_for_batch', true );
 
-		$post_meta = isset( $_POST[ 'data' ][ 'post-meta' ] ) ? $_POST[ 'data' ][ 'post-meta' ] : array();
+		$post_meta = isset( $_POST['data']['post-meta'] ) ? $_POST['data']['post-meta'] : array();
 
-		if ( !empty( $post_meta ) ) {
+		if ( ! empty( $post_meta ) ) {
 			$this->import_post_meta( $new_page_id, $post_meta );
 		}
 
-		if ( isset( $_POST[ 'data' ][ 'options-data' ] ) && !empty( $_POST[ 'data' ][ 'options-data' ] ) ) {
+		if ( isset( $_POST['data']['options-data'] ) && ! empty( $_POST['data']['options-data'] ) ) {
 
-			// $options_data = demo_importer_plus_clean_vars( $_POST['data']['options-data'] );
 			$allowed_options = SiteOptionsImporter::site_options();
-			$options_data = $_POST[ 'data' ][ 'options-data' ];
+			$options_data    = $_POST['data']['options-data'];
 
 			foreach ( $options_data as $option => $value ) {
-				if ( !in_array( $option, $allowed_options, true ) ) {
+				if ( ! in_array( $option, $allowed_options, true ) ) {
 					continue;
 				}
 				update_option( $option, sanitize_text_field( $value ) );
@@ -402,12 +418,12 @@ class Demo_Importer_Plus_AJAX {
 	 * Import Post Meta
 	 *
 	 * @param integer $post_id Post ID.
-	 * @param array $metadata Post meta.
+	 * @param array   $metadata Post meta.
 	 * @since 2.0.13 Disallowed object unserialization.
 	 */
-	public function import_post_meta ( $post_id, $metadata ) {
+	public function import_post_meta( $post_id, $metadata ) {
 
-		$metadata = (array)$metadata;
+		$metadata = (array) $metadata;
 
 		foreach ( $metadata as $meta_key => $meta_value ) {
 
@@ -417,22 +433,22 @@ class Demo_Importer_Plus_AJAX {
 
 					$raw_data = json_decode( stripslashes( $meta_value ), true );
 
+					if ( is_array( $raw_data ) && ! current_user_can( 'unfiltered_html' ) && class_exists( '\Elementor\Utils' ) ) {
+						$raw_data = \Elementor\Utils::kses_post_deep( $raw_data );
+					}
+
 					if ( is_array( $raw_data ) ) {
 						$raw_data = wp_slash( wp_json_encode( $raw_data ) );
 					} else {
 						$raw_data = wp_slash( $raw_data );
 					}
-				} else {
+				} elseif ( is_serialized( $meta_value, true ) ) {
 
-					if ( is_serialized( $meta_value, true ) ) {
 						$raw_data = unserialize( stripslashes( $meta_value ), array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize
-					} else {
-						if ( is_array( $meta_value ) ) {
-							$raw_data = json_decode( stripslashes( $meta_value ), true );
-						} else {
-							$raw_data = $meta_value;
-						}
-					}
+				} elseif ( is_array( $meta_value ) ) {
+						$raw_data = json_decode( stripslashes( $meta_value ), true );
+				} else {
+					$raw_data = $meta_value;
 				}
 
 				update_post_meta( $post_id, $meta_key, $raw_data );
@@ -443,11 +459,11 @@ class Demo_Importer_Plus_AJAX {
 	/**
 	 * Set reset data
 	 */
-	public function get_reset_data () {
-		if ( !defined( 'WP_CLI' ) ) {
+	public function get_reset_data() {
+		if ( ! defined( 'WP_CLI' ) ) {
 			check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-			if ( !current_user_can( 'manage_options' ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
 				return;
 			}
 		}
@@ -474,21 +490,21 @@ class Demo_Importer_Plus_AJAX {
 	/**
 	 * Backup our existing settings.
 	 */
-	public function backup_settings () {
-		if ( !defined( 'WP_CLI' ) ) {
+	public function backup_settings() {
+		if ( ! defined( 'WP_CLI' ) ) {
 			check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-			if ( !current_user_can( 'manage_options' ) ) {
+			if ( ! current_user_can( 'manage_options' ) ) {
 				wp_send_json_error( __( 'User does not have permission!', 'demo-importer-plus' ) );
 			}
 		}
 
-		$file_name = 'demo-importer-plus-backup-' . gmdate( 'd-M-Y-h-i-s' ) . '.json';
+		$file_name    = 'demo-importer-plus-backup-' . gmdate( 'd-M-Y-h-i-s' ) . '.json';
 		$old_settings = get_option( 'demo-importer-plus-settings', array() );
 
-		$upload_dir = $this->log_dir();
-		$upload_path = trailingslashit( $upload_dir[ 'path' ] );
-		$log_file = $upload_path . $file_name;
+		$upload_dir  = $this->log_dir();
+		$upload_path = trailingslashit( $upload_dir['path'] );
+		$log_file    = $upload_path . $file_name;
 		$file_system = $this->get_filesystem();
 
 		if ( false === $file_system->put_contents( $log_file, wp_json_encode( $old_settings ), FS_CHMOD_FILE ) ) {
@@ -508,21 +524,21 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @param array $customizer_data Customizer Data.
 	 */
-	public function import_customizer_settings ( $customizer_data = array() ) {
+	public function import_customizer_settings( $customizer_data = array() ) {
 
-		if ( !defined( 'WP_CLI' ) && wp_doing_ajax() ) {
+		if ( ! defined( 'WP_CLI' ) && wp_doing_ajax() ) {
 
 			check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-			if ( !current_user_can( 'customize' ) ) {
+			if ( ! current_user_can( 'customize' ) ) {
 				wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
 			}
 		}
 
-		$customizer_data = ( isset( $_POST[ 'customizer_data' ] ) ) ? (array)demo_importer_plus_clean_vars( json_decode( stripcslashes( $_POST[ 'customizer_data' ] ), 1 ) ) : $customizer_data;
+		$customizer_data = ( isset( $_POST['customizer_data'] ) ) ? (array) demo_importer_plus_clean_vars( json_decode( stripcslashes( $_POST['customizer_data'] ), 1 ) ) : $customizer_data;
 
 		wp_send_json( $customizer_data );
-		if ( !empty( $customizer_data ) ) {
+		if ( ! empty( $customizer_data ) ) {
 
 			Demo_Importer_Plus_Sites_Importer_Log::add( 'Imported Customizer Settings ' . wp_json_encode( $customizer_data ) );
 
@@ -532,37 +548,31 @@ class Demo_Importer_Plus_AJAX {
 
 			if ( defined( 'WP_CLI' ) ) {
 				WP_CLI::line( 'Imported Customizer Settings!' );
-			} else {
-				if ( wp_doing_ajax() ) {
+			} elseif ( wp_doing_ajax() ) {
 					wp_send_json_success( $customizer_data );
-				}
 			}
-		} else {
-			if ( defined( 'WP_CLI' ) ) {
+		} elseif ( defined( 'WP_CLI' ) ) {
 				WP_CLI::line( 'Customizer data is empty!' );
-			} else {
-				if ( wp_doing_ajax() ) {
-					wp_send_json_error( __( 'Customizer data is empty!', 'demo-importer-plus' ) );
-				}
-			}
+		} elseif ( wp_doing_ajax() ) {
+				wp_send_json_error( __( 'Customizer data is empty!', 'demo-importer-plus' ) );
 		}
 	}
 
 	/**
 	 * Prepare XML Data.
 	 */
-	public function prepare_xml_data () {
+	public function prepare_xml_data() {
 		check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-		if ( !current_user_can( 'customize' ) ) {
+		if ( ! current_user_can( 'customize' ) ) {
 			wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
 		}
 
-		if ( !class_exists( 'XMLReader' ) ) {
+		if ( ! class_exists( 'XMLReader' ) ) {
 			wp_send_json_error( __( 'If XMLReader is not available, it imports all other settings and only skips XML import. This creates an incomplete website. We should bail early and not import anything if this is not present.', 'demo-importer-plus' ) );
 		}
 
-		$wxr_url = ( isset( $_REQUEST[ 'wxr_url' ] ) ) ? urldecode( esc_url_raw( $_REQUEST[ 'wxr_url' ] ) ) : '';
+		$wxr_url = ( isset( $_REQUEST['wxr_url'] ) ) ? urldecode( esc_url_raw( $_REQUEST['wxr_url'] ) ) : '';
 
 		if ( isset( $wxr_url ) ) {
 
@@ -574,15 +584,15 @@ class Demo_Importer_Plus_AJAX {
 
 			$xml_path = Demo_Importer_Plus_Sites_Helper::download_file( $wxr_url, $overrides );
 
-			if ( $xml_path[ 'success' ] ) {
+			if ( $xml_path['success'] ) {
 
 				$post = array(
 					'post_title'     => basename( $wxr_url ),
-					'guid'           => $xml_path[ 'data' ][ 'url' ],
-					'post_mime_type' => $xml_path[ 'data' ][ 'type' ],
+					'guid'           => $xml_path['data']['url'],
+					'post_mime_type' => $xml_path['data']['type'],
 				);
 
-				$post_id = wp_insert_attachment( $post, $xml_path[ 'data' ][ 'file' ] );
+				$post_id = wp_insert_attachment( $post, $xml_path['data']['file'] );
 
 				demo_importer_plus_error_log( wp_json_encode( $post_id ) );
 
@@ -591,14 +601,14 @@ class Demo_Importer_Plus_AJAX {
 				} else {
 
 					update_option( 'demo_importer_plus_imported_wxr_id', $post_id );
-					$attachment_metadata = wp_generate_attachment_metadata( $post_id, $xml_path[ 'data' ][ 'file' ] );
+					$attachment_metadata = wp_generate_attachment_metadata( $post_id, $xml_path['data']['file'] );
 					wp_update_attachment_metadata( $post_id, $attachment_metadata );
-					$data = Demo_Importer_Plus_WXR_Importer::instance()->get_xml_data( $xml_path[ 'data' ][ 'file' ], $post_id );
-					$data[ 'xml' ] = $xml_path[ 'data' ];
+					$data        = Demo_Importer_Plus_WXR_Importer::instance()->get_xml_data( $xml_path['data']['file'], $post_id );
+					$data['xml'] = $xml_path['data'];
 					wp_send_json_success( $data );
 				}
 			} else {
-				wp_send_json_error( $xml_path[ 'data' ] );
+				wp_send_json_error( $xml_path['data'] );
 			}
 		} else {
 			wp_send_json_error( __( 'Invalid site XML file!', 'demo-importer-plus' ) );
@@ -608,12 +618,12 @@ class Demo_Importer_Plus_AJAX {
 	/**
 	 * Import End.
 	 */
-	public function import_end () {
-		if ( !defined( 'WP_CLI' ) && wp_doing_ajax() ) {
+	public function import_end() {
+		if ( ! defined( 'WP_CLI' ) && wp_doing_ajax() ) {
 
 			check_ajax_referer( 'demo-importer-plus', '_ajax_nonce' );
 
-			if ( !current_user_can( 'customize' ) ) {
+			if ( ! current_user_can( 'customize' ) ) {
 				wp_send_json_error( __( 'You are not allowed to perform this action', 'demo-importer-plus' ) );
 			}
 		}
@@ -634,14 +644,14 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @param string $dir_name Directory Name.
 	 */
-	public function log_dir ( $dir_name = 'demo-importer-plus' ) {
+	public function log_dir( $dir_name = 'demo-importer-plus' ) {
 
 		$upload_dir = wp_upload_dir();
 
 		// Build the paths.
 		$dir_info = array(
-			'path' => $upload_dir[ 'basedir' ] . '/' . $dir_name . '/',
-			'url'  => $upload_dir[ 'baseurl' ] . '/' . $dir_name . '/',
+			'path' => $upload_dir['basedir'] . '/' . $dir_name . '/',
+			'url'  => $upload_dir['baseurl'] . '/' . $dir_name . '/',
 		);
 
 		return $dir_info;
@@ -650,7 +660,7 @@ class Demo_Importer_Plus_AJAX {
 	/**
 	 * Get an instance of WP_Filesystem_Direct.
 	 */
-	public function get_filesystem () {
+	public function get_filesystem() {
 		global $wp_filesystem;
 
 		require_once ABSPATH . '/wp-admin/includes/file.php';
@@ -665,14 +675,14 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @param (Array) $options customizer options from the demo.
 	 */
-	public function import ( $options ) {
+	public function import( $options ) {
 
-		if ( isset( $options[ 'demo-importer-plus-settings' ] ) ) {
-			$this->import_settings( $options[ 'demo-importer-plus-settings' ] );
+		if ( isset( $options['demo-importer-plus-settings'] ) ) {
+			$this->import_settings( $options['demo-importer-plus-settings'] );
 		}
 
-		if ( isset( $options[ 'custom-css' ] ) ) {
-			wp_update_custom_css_post( $options[ 'custom-css' ] );
+		if ( isset( $options['custom-css'] ) ) {
+			wp_update_custom_css_post( $options['custom-css'] );
 		}
 	}
 
@@ -681,17 +691,17 @@ class Demo_Importer_Plus_AJAX {
 	 *
 	 * @param array $options Customizer setting array.
 	 */
-	public function import_settings ( $options = array() ) {
+	public function import_settings( $options = array() ) {
 
 		array_walk_recursive(
 			$options,
 			function ( &$value ) {
-				if ( !is_array( $value ) ) {
+				if ( ! is_array( $value ) ) {
 
 					if ( Demo_Importer_Plus_Sites_Helper::is_image_url( $value ) ) {
 						$data = Demo_Importer_Plus_Sites_Helper::sideload_image( $value );
 
-						if ( !is_wp_error( $data ) ) {
+						if ( ! is_wp_error( $data ) ) {
 							$value = $data->url;
 						}
 					}

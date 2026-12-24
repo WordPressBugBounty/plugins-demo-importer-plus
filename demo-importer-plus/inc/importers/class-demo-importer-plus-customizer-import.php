@@ -57,7 +57,6 @@ class Demo_Importer_Customizer_Import {
 		if ( isset( $options['custom-css'] ) ) {
 			wp_update_custom_css_post( $options['custom-css'] );
 		}
-
 	}
 
 	/**

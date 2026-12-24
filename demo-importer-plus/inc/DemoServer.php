@@ -17,7 +17,7 @@ class DemoServer {
 	/**
 	 * @var string $namespace
 	 */
-	const namespace = "demoimporterplusapi/v1/";
+	const namespace = 'demoimporterplusapi/v1/';
 
 	/**
 	 * @var string $rest_base
@@ -41,31 +41,31 @@ class DemoServer {
 	}
 
 	public static function remote_get( $url ) {
-		$ch = curl_init(); // Initialize cURL session
+		$ch = curl_init(); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_init -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
 
 		// Set cURL options
-		curl_setopt( $ch, CURLOPT_URL, $url );
-		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true );
-		curl_setopt( $ch, CURLOPT_TIMEOUT, 60 ); // Timeout in seconds
-		curl_setopt( $ch, CURLOPT_FOLLOWLOCATION, true ); // Follow redirects if any
+		curl_setopt( $ch, CURLOPT_URL, $url ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
+		curl_setopt( $ch, CURLOPT_RETURNTRANSFER, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
+		curl_setopt( $ch, CURLOPT_TIMEOUT, 60 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
+		curl_setopt( $ch, CURLOPT_FOLLOWLOCATION, true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_setopt -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
 
-		$response = curl_exec( $ch ); // Execute the request
-		$http_code = curl_getinfo( $ch, CURLINFO_HTTP_CODE ); // Get HTTP status code
+		$response  = curl_exec( $ch ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_exec -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
+		$http_code = curl_getinfo( $ch, CURLINFO_HTTP_CODE ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_getinfo -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
 
-		if ( curl_errno( $ch ) ) {
+		if ( curl_errno( $ch ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_errno -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
 			// Handle cURL error
-			$error_msg = curl_error( $ch );
-			curl_close( $ch );
+			$error_msg = curl_error( $ch ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_error -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
+			curl_close( $ch ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_close -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
 			return new WP_Error( 'curl_error', $error_msg );
 		}
 
-		curl_close( $ch ); // Close the cURL session
+		curl_close( $ch ); // phpcs:ignore WordPress.WP.AlternativeFunctions.curl_curl_close -- deliberate cURL transport for the demo server fetch/connection test; wp_remote_get() would change transport, proxy/SSL handling and the error shape.
 
 		// Return response
-		return [
-			'body' => $response,
-			'response' => [ 'code' => $http_code ]
-		];
+		return array(
+			'body'     => $response,
+			'response' => array( 'code' => $http_code ),
+		);
 	}
 
 	/**
@@ -97,13 +97,13 @@ class DemoServer {
 		}
 
 		try {
-            $data = preg_replace('/^\xEF\xBB\xBF/', '', $data); // strip UTF-8 BOM if present
-            $data = json_decode($data, true);
+			$data = preg_replace( '/^\xEF\xBB\xBF/', '', $data ); // strip UTF-8 BOM if present
+			$data = json_decode( $data, true );
 		} catch ( \Exception $e ) {
 			$data = array();
 		}
 
-		return $data[ 'data' ] ?? $data;
+		return $data['data'] ?? $data;
 	}
 
 	/**
@@ -119,9 +119,9 @@ class DemoServer {
 				'per_page' => 10,
 				'page'     => 1,
 				'include'  => array(),
-				'search' => '',
+				'search'   => '',
 				'category' => '',
-				'type' => '',
+				'type'     => '',
 			)
 		);
 
@@ -134,10 +134,10 @@ class DemoServer {
 			'type'     => 'demo_type',
 		);
 
-		if ( ! empty( $args[ 'include' ] ) ) {
-			$args[ 'ids' ] = implode( ',', $args[ 'include' ] );
+		if ( ! empty( $args['include'] ) ) {
+			$args['ids'] = implode( ',', $args['include'] );
 		}
-		unset( $args[ 'include' ] );
+		unset( $args['include'] );
 
 		foreach ( $mapping as $key => $value ) {
 			if ( isset( $args[ $key ] ) ) {
@@ -150,7 +150,7 @@ class DemoServer {
 
 		$url = add_query_arg( $args, static::$url . static::namespace . static::rest_base );
 
-		return $this->fetch( $url, ! empty( $args[ 'search_term' ] ) );
+		return $this->fetch( $url, ! empty( $args['search_term'] ) );
 	}
 
 	/**
@@ -164,7 +164,13 @@ class DemoServer {
 	public function fetch_demo( int $id ) {
 		$url = static::$url . static::namespace . static::rest_base . $id;
 
-		return $this->fetch( $url );
+		$demo = $this->fetch( $url );
+
+		if ( ! is_wp_error( $demo ) && empty( $demo['id'] ) ) {
+			return new WP_Error( 'demo_not_found', 'Demo not found.' );
+		}
+
+		return $demo;
 	}
 
 	/**
@@ -179,11 +185,21 @@ class DemoServer {
 	public function fetch_page( int $id, int $demo_id ) {
 		$demo = $this->fetch_demo( $demo_id );
 
-		$site_url = $demo[ 'site_url' ] ?? '';
+		if ( is_wp_error( $demo ) ) {
+			return $demo;
+		}
+
+		$site_url = $demo['site_url'] ?? '';
 
 		$url = "$site_url/wp-json/wp/v2/pages/$id";
 
-		return $this->fetch( $url );
+		$page = $this->fetch( $url );
+
+		if ( ! is_wp_error( $page ) && empty( $page['id'] ) ) {
+			return new WP_Error( 'page_not_found', 'Page not found.' );
+		}
+
+		return $page;
 	}
 
 	/**
@@ -230,24 +246,24 @@ class DemoServer {
 
 		return array(
 			'max_execution_time'  => array(
-				'value'    => (int) $config[ 'max_execution_time' ],
-				'required' => $requirements[ 'max_execution_time' ],
-				'status'   => $config[ 'max_execution_time' ] > 0 && ( $config[ 'max_execution_time' ] < $requirements[ 'max_execution_time' ] ) ? 'fail' : 'pass',
+				'value'    => (int) $config['max_execution_time'],
+				'required' => $requirements['max_execution_time'],
+				'status'   => $config['max_execution_time'] > 0 && ( $config['max_execution_time'] < $requirements['max_execution_time'] ) ? 'fail' : 'pass',
 			),
 			'memory_limit'        => array(
-				'value'    => $config[ 'memory_limit' ],
-				'required' => $requirements[ 'memory_limit' ],
-				'status'   => $this->convert_size_to_bytes( $config[ 'memory_limit' ] ) >= $this->convert_size_to_bytes( $requirements[ 'memory_limit' ] ) ? 'pass' : 'fail',
+				'value'    => $config['memory_limit'],
+				'required' => $requirements['memory_limit'],
+				'status'   => $this->convert_size_to_bytes( $config['memory_limit'] ) >= $this->convert_size_to_bytes( $requirements['memory_limit'] ) ? 'pass' : 'fail',
 			),
 			'post_max_size'       => array(
-				'value'    => $config[ 'post_max_size' ],
-				'required' => $requirements[ 'post_max_size' ],
-				'status'   => $this->convert_size_to_bytes( $config[ 'post_max_size' ] ) >= $this->convert_size_to_bytes( $requirements[ 'post_max_size' ] ) ? 'pass' : 'fail',
+				'value'    => $config['post_max_size'],
+				'required' => $requirements['post_max_size'],
+				'status'   => $this->convert_size_to_bytes( $config['post_max_size'] ) >= $this->convert_size_to_bytes( $requirements['post_max_size'] ) ? 'pass' : 'fail',
 			),
 			'upload_max_filesize' => array(
-				'value'    => $config[ 'upload_max_filesize' ],
-				'required' => $requirements[ 'upload_max_filesize' ],
-				'status'   => $this->convert_size_to_bytes( $config[ 'upload_max_filesize' ] ) >= $this->convert_size_to_bytes( $requirements[ 'upload_max_filesize' ] ) ? 'pass' : 'fail',
+				'value'    => $config['upload_max_filesize'],
+				'required' => $requirements['upload_max_filesize'],
+				'status'   => $this->convert_size_to_bytes( $config['upload_max_filesize'] ) >= $this->convert_size_to_bytes( $requirements['upload_max_filesize'] ) ? 'pass' : 'fail',
 			),
 		);
 	}
@@ -288,9 +304,8 @@ class DemoServer {
 	 */
 	public function fetch_demos_categories( $args = array() ) {
 
-		$url = add_query_arg( $args, static::$url . "wp/v2/categories" );
+		$url = add_query_arg( $args, static::$url . 'wp/v2/categories' );
 
 		return $this->fetch( $url );
 	}
-
 }
